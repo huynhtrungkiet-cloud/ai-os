@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DHP – Báo Giá Tự Động</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { --dhp-blue: #2F75B6; --dhp-dark: #1F3864; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; }
+  .inp { @apply w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-yellow-50; }
+  .inp-auto { @apply w-full border border-blue-200 rounded px-3 py-2 text-sm bg-blue-50 text-blue-800 font-medium; }
+  .lbl { @apply block text-xs font-semibold text-gray-600 mb-1; }
+  .card { @apply bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-4; }
+  .sec-hdr { @apply text-sm font-bold text-white px-4 py-2 rounded-lg mb-4; background: var(--dhp-dark); }
+  .result-row { @apply flex justify-between py-2 border-b border-gray-100 text-sm; }
+  .tag-yellow { @apply inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-0.5 rounded; }
+  .tag-blue   { @apply inline-block bg-blue-100  text-blue-800  text-xs px-2 py-0.5 rounded; }
+  .tag-green  { @apply inline-block bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded; }
+  select.inp  { @apply bg-yellow-50; }
+
+  @media print {
+    .no-print { display: none !important; }
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+    #preview { display: block !important; }
+  }
+</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+<!-- ── HEADER ─────────────────────────────────────────────────────────────── -->
+<div class="no-print sticky top-0 z-10 shadow-md" style="background: var(--dhp-dark)">
+  <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div>
+      <div class="text-white font-bold text-base leading-tight">CÔNG TY TNHH ĐẠI HỒNG PHÁT</div>
+      <div class="text-blue-200 text-xs">Hệ thống báo giá tự động – DHP Quote</div>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="generateEmail()" class="bg-green-500 hover:bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1">
+        📧 Tạo Email
+      </button>
+      <button onclick="window.print()" class="bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg">
+        🖨️ In
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-3xl mx-auto px-4 py-5 no-print">
+
+  <!-- Legend -->
+  <div class="text-xs text-gray-500 mb-4 flex gap-3 flex-wrap">
+    <span class="tag-yellow">🟡 Ô vàng = nhập tay</span>
+    <span class="tag-blue">🔵 Ô xanh = tự tính</span>
+    <span class="tag-green">🟢 Ô xanh lá = kết quả</span>
+  </div>
+
+  <!-- ── SECTION 1: THÔNG TIN ĐƠN HÀNG ──────────────────────────────────── -->
+  <div class="card">
+    <div class="sec-hdr">1. THÔNG TIN ĐƠN HÀNG</div>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="lbl">Mã báo giá</label>
+        <input id="quoteId" class="inp" value="" placeholder="Tự động">
+      </div>
+      <div>
+        <label class="lbl">Ngày lập</label>
+        <input id="quoteDate" type="date" class="inp">
+      </div>
+      <div>
+        <label class="lbl">Khách hàng</label>
+        <input id="customer" class="inp" placeholder="Tên công ty / khách hàng" oninput="autoQuoteId()">
+      </div>
+      <div>
+        <label class="lbl">Người lập</label>
+        <input id="author" class="inp" value="Kiet / DHP Tech">
+      </div>
+      <div class="col-span-2">
+        <label class="lbl">Ghi chú đơn hàng</label>
+        <input id="quoteNote" class="inp" placeholder="Ví dụ: Gia công theo bản vẽ, SL: 1 SET">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 2: SẢN PHẨM & THÔNG SỐ KỸ THUẬT ──────────────────────── -->
+  <div class="card">
+    <div class="sec-hdr">2. SẢN PHẨM & THÔNG SỐ KỸ THUẬT</div>
+
+    <div class="mb-4">
+      <label class="lbl">Loại sản phẩm</label>
+      <select id="productType" class="inp" onchange="switchProductForm()">
+        <option value="hub">Hub gia công (Disc Coupling / Custom Hub)</option>
+        <option value="pulley_spa">Puly SPA/SPB (V-belt + Taper Bush)</option>
+        <option value="pulley_timing">Puly Timing (Synchronous)</option>
+        <option value="custom">Gia công khác (nhập tay)</option>
+      </select>
+    </div>
+
+    <!-- ── Form: HUB GIA CÔNG ──────────────────────────────────────────── -->
+    <div id="form-hub">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="lbl">Vật liệu</label>
+          <select id="h-material" class="inp" onchange="onMaterialChange(); calcHub()">
+            <option value="SCM440">SCM440 (Cr-Mo Alloy Steel)</option>
+            <option value="C45">C45 / S45C (Carbon Steel)</option>
+            <option value="GG25">GG25 (Cast Iron)</option>
+            <option value="SS304">SS304 (Stainless Steel)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">D ngoài max (mm)</label>
+          <input id="h-d-outer" type="number" class="inp" value="160" oninput="calcHub()">
+        </div>
+        <div>
+          <label class="lbl">Chiều dài tổng L (mm)</label>
+          <input id="h-length" type="number" class="inp" value="117.5" oninput="calcHub()">
+        </div>
+        <div>
+          <label class="lbl">D bore (mm)</label>
+          <input id="h-bore" type="number" class="inp" value="60" oninput="calcHub()">
+        </div>
+        <div>
+          <label class="lbl">Dung sai bore</label>
+          <select id="h-tolerance" class="inp" onchange="calcHub()">
+            <option value="H7">H7 (tiêu chuẩn)</option>
+            <option value="H6">H6 (chặt hơn – thêm giờ)</option>
+            <option value="H8">H8 (thông thường)</option>
+            <option value="K6">K6 (lắp chặt)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Số lượng</label>
+          <input id="h-qty" type="number" class="inp" value="1" oninput="calcHub()">
+        </div>
+        <div class="col-span-2 flex items-center gap-3 bg-gray-50 rounded-lg px-3 py-2">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="h-ht" onchange="toggleHT(); calcHub()" class="w-4 h-4">
+            <span class="text-sm font-semibold text-gray-700">Yêu cầu nhiệt luyện</span>
+          </label>
+          <div id="ht-detail" class="hidden flex-1 grid grid-cols-2 gap-2">
+            <select id="h-ht-type" class="inp text-xs" onchange="calcHub()">
+              <option value="HRC30-32">Tôi + Ram HRC 30-32</option>
+              <option value="HRC38-42">Tôi + Ram HRC 38-42</option>
+              <option value="HRC55-60">Tôi bề mặt HRC 55-60</option>
+              <option value="HB200-240">Ủ + Ram HB 200-240</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-span-2">
+          <label class="lbl">Yêu cầu kỹ thuật đặc biệt</label>
+          <input id="h-special" class="inp" placeholder="VD: độ đồng tâm <0.03mm, Ra 1.6, kiểm CMM...">
+        </div>
+        <!-- Auto fields -->
+        <div>
+          <label class="lbl">D phôi ước tính (mm)</label>
+          <input id="h-d-phoi" class="inp-auto" readonly>
+        </div>
+        <div>
+          <label class="lbl">Khối lượng phôi ước tính (kg)</label>
+          <input id="h-mass" class="inp-auto" readonly>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Form: PULY SPA/SPB ──────────────────────────────────────────── -->
+    <div id="form-pulley_spa" class="hidden">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="lbl">Loại rãnh đai</label>
+          <select id="sp-type" class="inp" onchange="calcSPA()">
+            <option value="SPA">SPA</option>
+            <option value="SPB">SPB</option>
+            <option value="SPC">SPC</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Số rãnh</label>
+          <select id="sp-grooves" class="inp" onchange="calcSPA()">
+            <option value="1">1 rãnh</option>
+            <option value="2" selected>2 rãnh</option>
+            <option value="3">3 rãnh</option>
+            <option value="4">4 rãnh</option>
+            <option value="5">5 rãnh</option>
+            <option value="6">6 rãnh</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">OD tiêu chuẩn (mm)</label>
+          <input id="sp-od" type="number" class="inp" value="100" oninput="calcSPA()">
+        </div>
+        <div>
+          <label class="lbl">Loại Taper Bush</label>
+          <select id="sp-bush" class="inp" onchange="calcSPA()">
+            <option value="1008">1008</option>
+            <option value="1108">1108</option>
+            <option value="1210">1210</option>
+            <option value="1610" selected>1610</option>
+            <option value="2012">2012</option>
+            <option value="2517">2517</option>
+            <option value="3020">3020</option>
+            <option value="3525">3525</option>
+            <option value="4030">4030</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">D bore (mm)</label>
+          <input id="sp-bore" type="number" class="inp" value="24" oninput="calcSPA()">
+        </div>
+        <div>
+          <label class="lbl">Rãnh then</label>
+          <select id="sp-key" class="inp" onchange="calcSPA()">
+            <option value="yes">Có then</option>
+            <option value="no">Không then</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Số lượng</label>
+          <input id="sp-qty" type="number" class="inp" value="1" oninput="calcSPA()">
+        </div>
+        <div>
+          <label class="lbl">D phôi ước tính (mm)</label>
+          <input id="sp-d-phoi" class="inp-auto" readonly>
+        </div>
+        <div>
+          <label class="lbl">Khối lượng phôi (kg)</label>
+          <input id="sp-mass" class="inp-auto" readonly>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Form: PULY TIMING ──────────────────────────────────────────── -->
+    <div id="form-pulley_timing" class="hidden">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="lbl">Số răng Z</label>
+          <input id="tm-z" type="number" class="inp" value="54" oninput="calcTiming()">
+        </div>
+        <div>
+          <label class="lbl">Pitch (mm)</label>
+          <select id="tm-pitch" class="inp" onchange="calcTiming()">
+            <option value="5">5M</option>
+            <option value="8">8M</option>
+            <option value="14" selected>14M</option>
+            <option value="20">20M</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Bề rộng đai (mm)</label>
+          <input id="tm-width" type="number" class="inp" value="85" oninput="calcTiming()">
+        </div>
+        <div>
+          <label class="lbl">D bore (mm)</label>
+          <input id="tm-bore" type="number" class="inp" value="120" oninput="calcTiming()">
+        </div>
+        <div>
+          <label class="lbl">Hub length (mm)</label>
+          <input id="tm-hub" type="number" class="inp" value="110" oninput="calcTiming()">
+        </div>
+        <div>
+          <label class="lbl">Vật liệu</label>
+          <select id="tm-mat" class="inp" onchange="calcTiming()">
+            <option value="C45">C45 Steel</option>
+            <option value="SCM440">SCM440</option>
+            <option value="7075">Aluminum 7075</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Số lượng</label>
+          <input id="tm-qty" type="number" class="inp" value="1" oninput="calcTiming()">
+        </div>
+        <div>
+          <label class="lbl">PD tính toán (mm)</label>
+          <input id="tm-pd" class="inp-auto" readonly>
+        </div>
+        <div>
+          <label class="lbl">Khối lượng phôi (kg)</label>
+          <input id="tm-mass" class="inp-auto" readonly>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Form: CUSTOM ──────────────────────────────────────────────── -->
+    <div id="form-custom" class="hidden">
+      <div id="custom-items">
+        <div class="custom-item bg-gray-50 rounded-lg p-3 mb-3" data-idx="0">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="col-span-2">
+              <label class="lbl">Tên hàng / Mô tả</label>
+              <input class="inp ci-name" placeholder="VD: Bánh răng gia công C45" oninput="calcCustom()">
+            </div>
+            <div>
+              <label class="lbl">Giá vật tư (VND)</label>
+              <input type="number" class="inp ci-material" value="0" oninput="calcCustom()">
+            </div>
+            <div>
+              <label class="lbl">Giờ nhân công</label>
+              <input type="number" class="inp ci-hours" value="4" oninput="calcCustom()" step="0.5">
+            </div>
+            <div>
+              <label class="lbl">Chi phí khác (VND)</label>
+              <input type="number" class="inp ci-other" value="0" oninput="calcCustom()">
+            </div>
+            <div>
+              <label class="lbl">Số lượng</label>
+              <input type="number" class="inp ci-qty" value="1" oninput="calcCustom()">
+            </div>
+          </div>
+        </div>
+      </div>
+      <button onclick="addCustomItem()" class="text-xs text-blue-600 font-semibold hover:underline">+ Thêm dòng hàng</button>
+    </div>
+  </div>
+
+  <!-- ── SECTION 3: THAM SỐ TÍNH GIÁ ───────────────────────────────────── -->
+  <div class="card">
+    <div class="sec-hdr">3. THAM SỐ TÍNH GIÁ  <span class="font-normal text-blue-200 text-xs">(cập nhật khi NCC thay đổi)</span></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="lbl">Đơn giá SCM440 (VND/kg)</label>
+        <input id="p-scm440" type="number" class="inp" value="70000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Đơn giá C45 (VND/kg)</label>
+        <input id="p-c45" type="number" class="inp" value="45000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Đơn giá GG25 (VND/kg)</label>
+        <input id="p-gg25" type="number" class="inp" value="35000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Đơn giá SS304 (VND/kg)</label>
+        <input id="p-ss304" type="number" class="inp" value="120000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Nhân công CNC (VND/giờ)</label>
+        <input id="p-labor" type="number" class="inp" value="80000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Nhiệt luyện – Hub lớn (VND/cái)</label>
+        <input id="p-ht-big" type="number" class="inp" value="400000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Nhiệt luyện – Hub nhỏ (VND/cái)</label>
+        <input id="p-ht-small" type="number" class="inp" value="300000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Bush 1008 (VND/cái)</label>
+        <input id="b-1008" type="number" class="inp" value="120000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Bush 1610 (VND/cái)</label>
+        <input id="b-1610" type="number" class="inp" value="185000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Bush 2012 (VND/cái)</label>
+        <input id="b-2012" type="number" class="inp" value="220000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Bush 3020 (VND/cái)</label>
+        <input id="b-3020" type="number" class="inp" value="310000" oninput="recalc()">
+      </div>
+      <div>
+        <label class="lbl">Overhead xưởng 368 (%)</label>
+        <input id="p-overhead" type="number" class="inp" value="15" oninput="recalc()" step="1">
+      </div>
+      <div>
+        <label class="lbl">Lợi nhuận gia công (%)</label>
+        <input id="p-profit-gc" type="number" class="inp" value="22" oninput="recalc()" step="1">
+      </div>
+      <div>
+        <label class="lbl">Lợi nhuận phân phối (%)</label>
+        <input id="p-profit-pp" type="number" class="inp" value="15" oninput="recalc()" step="1">
+      </div>
+      <div>
+        <label class="lbl">VAT (%)</label>
+        <input id="p-vat" type="number" class="inp" value="10" oninput="recalc()" step="1">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 4: KẾT QUẢ TÍNH GIÁ ──────────────────────────────────── -->
+  <div class="card">
+    <div class="sec-hdr">4. KẾT QUẢ TÍNH GIÁ</div>
+    <div id="result-area">
+      <div class="text-gray-400 text-sm text-center py-6">Điền thông số bên trên để xem kết quả...</div>
+    </div>
+  </div>
+
+</div><!-- end main form -->
+
+<!-- ── PREVIEW BÁO GIÁ (print + email) ───────────────────────────────────── -->
+<div id="preview" class="hidden max-w-3xl mx-auto px-4 py-6">
+  <div class="bg-white rounded-xl shadow border p-6">
+    <!-- Header -->
+    <div class="text-center border-b pb-4 mb-4">
+      <div class="font-bold text-lg" style="color: var(--dhp-dark)">
+        CÔNG TY TNHH KHỚP NỐI VÀ TRUYỀN ĐỘNG ĐẠI HỒNG PHÁT
+      </div>
+      <div class="text-sm text-gray-500">Tel: +84 983 237 075 | Email: sales1@dhp-corp.com.vn</div>
+      <div class="font-bold text-base mt-2" style="color: var(--dhp-blue)">BẢNG BÁO GIÁ</div>
+    </div>
+    <!-- Meta -->
+    <div id="pv-meta" class="grid grid-cols-2 text-sm gap-1 mb-4"></div>
+    <!-- Table -->
+    <table class="w-full text-sm border-collapse mb-4">
+      <thead>
+        <tr style="background: var(--dhp-dark); color: white;">
+          <th class="border px-2 py-2 text-left">No.</th>
+          <th class="border px-2 py-2 text-left">Tên hàng hóa</th>
+          <th class="border px-2 py-2 text-left">Qui cách</th>
+          <th class="border px-2 py-2 text-center">ĐVT</th>
+          <th class="border px-2 py-2 text-center">SL</th>
+          <th class="border px-2 py-2 text-right">Đơn giá (VND)</th>
+          <th class="border px-2 py-2 text-right">Thành tiền (VND)</th>
+        </tr>
+      </thead>
+      <tbody id="pv-rows"></tbody>
+      <tfoot id="pv-foot"></tfoot>
+    </table>
+    <!-- Terms -->
+    <div class="text-xs text-gray-500 border-t pt-3 mt-2">
+      <div>⚠ Giá trên là ước tính – có thể thay đổi sau khi nhận bản vẽ kỹ thuật chính thức.</div>
+      <div class="mt-1">Điều khoản: Giá có hiệu lực <b>15 ngày</b> | Giao hàng: <b>15-25 ngày</b> sau xác nhận | Thanh toán: <b>50% đặt cọc + 50%</b> trước giao hàng</div>
+      <div class="mt-3 font-semibold text-gray-700">Kính trân trọng,</div>
+      <div id="pv-author" class="text-gray-600"></div>
+    </div>
+  </div>
+  <div class="flex justify-center gap-3 mt-4 no-print">
+    <button onclick="togglePreview(false)" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold">← Quay lại chỉnh sửa</button>
+    <button onclick="generateEmail()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">📧 Mở email để gửi</button>
+    <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">🖨️ In báo giá</button>
+  </div>
+</div>
+
+<!-- Preview button (floating) -->
+<div class="no-print fixed bottom-5 right-5">
+  <button onclick="togglePreview(true)" class="shadow-xl text-white font-bold px-5 py-3 rounded-full text-sm"
+    style="background: var(--dhp-blue)">
+    👁 Xem Báo Giá
+  </button>
+</div>
+
+<!-- ── SCRIPT ──────────────────────────────────────────────────────────────── -->
+<script>
+// ── Helpers ─────────────────────────────────────────────────────────────────
+const fmt = n => Number(n).toLocaleString('vi-VN');
+const pct = id => +document.getElementById(id).value / 100;
+const val = id => +document.getElementById(id).value;
+const str = id => document.getElementById(id).value.trim();
+
+// ── Material prices & densities ──────────────────────────────────────────────
+const DENSITY = { SCM440: 7.85, C45: 7.85, GG25: 7.2, SS304: 7.93 };
+const PRICE_ID = { SCM440: 'p-scm440', C45: 'p-c45', GG25: 'p-gg25', SS304: 'p-ss304' };
+
+function materialPrice(mat) { return val(PRICE_ID[mat] || 'p-c45'); }
+
+function phoi_mass(D_mm, L_mm, density) {
+  const D = D_mm / 100, L = L_mm / 100; // convert mm → dm
+  return Math.PI / 4 * D * D * L * density;
+}
+
+const BUSH_ID = { '1008':'b-1008','1108':'b-1008','1210':'b-1008',
+                  '1610':'b-1610','2012':'b-2012','2517':'b-2012',
+                  '3020':'b-3020','3525':'b-3020','4030':'b-3020' };
+function bushPrice(type) { return val(BUSH_ID[type] || 'b-1610'); }
+
+// ── Quote state ──────────────────────────────────────────────────────────────
+let ITEMS = [];  // [{name, spec, dvt, qty, unitPrice, lineTotal}]
+let SUBTOTAL = 0, VAT_AMT = 0, TOTAL = 0;
+
+// ── Auto quote ID ─────────────────────────────────────────────────────────────
+function autoQuoteId() {
+  const c = str('customer').substring(0,6).toUpperCase().replace(/\s/g,'') || 'KH';
+  const d = new Date(); const ds = `${d.getDate()}${d.getMonth()+1}${d.getFullYear()%100}`;
+  document.getElementById('quoteId').value = `DHP-${c}-${ds}`;
+}
+
+// ── Switch product form ───────────────────────────────────────────────────────
+function switchProductForm() {
+  const types = ['hub','pulley_spa','pulley_timing','custom'];
+  const sel = str('productType');
+  types.forEach(t => document.getElementById(`form-${t}`).classList.toggle('hidden', t !== sel));
+  recalc();
+}
+
+function toggleHT() {
+  const checked = document.getElementById('h-ht').checked;
+  document.getElementById('ht-detail').classList.toggle('hidden', !checked);
+}
+
+function onMaterialChange() {
+  // nothing special needed - prices already in section 3
+}
+
+// ── Calculation: HUB ─────────────────────────────────────────────────────────
+function calcHub() {
+  const mat      = document.getElementById('h-material').value;
+  const D_outer  = val('h-d-outer');
+  const L        = val('h-length');
+  const bore     = val('h-bore');
+  const tol      = str('h-tolerance');
+  const qty      = val('h-qty') || 1;
+  const hasHT    = document.getElementById('h-ht').checked;
+
+  const D_phoi = D_outer + 10;
+  const L_phoi = L + 10;
+  document.getElementById('h-d-phoi').value = D_phoi + ' mm';
+  const density = DENSITY[mat] || 7.85;
+  const mass = phoi_mass(D_phoi, L_phoi, density);
+  document.getElementById('h-mass').value = mass.toFixed(2) + ' kg';
+
+  const pricePerKg = materialPrice(mat);
+  const phoi_cost  = mass * pricePerKg;
+
+  // Labor hours estimation
+  let turn_h = D_outer > 150 ? 2.5 : D_outer > 80 ? 2.0 : 1.5;
+  let bore_h  = bore > 80 ? 2.5 : bore > 50 ? 2.0 : 1.5;
+  if (tol === 'H6') bore_h += 0.5;
+  const total_h    = turn_h + bore_h;
+  const labor_cost = total_h * val('p-labor');
+
+  // Heat treatment
+  const ht_cost = hasHT ? (D_outer > 120 ? val('p-ht-big') : val('p-ht-small')) : 0;
+
+  const overhead   = labor_cost * pct('p-overhead');
+  const cost_price = phoi_cost + labor_cost + ht_cost + overhead;
+  const unit_price = cost_price * (1 + pct('p-profit-gc'));
+
+  const htType = hasHT ? ` / ${str('h-ht-type')}` : '';
+  const special = str('h-special') ? ` / ${str('h-special')}` : '';
+  const spec = `${mat} / Ø${D_outer} / Bore Ø${bore} ${tol}${htType}${special}`;
+
+  ITEMS = [{
+    name: 'Hub gia công',
+    spec,
+    dvt: 'Cái',
+    qty,
+    unitPrice: unit_price,
+    lineTotal: unit_price * qty,
+    detail: { phoi: phoi_cost, labor: labor_cost, ht: ht_cost, overhead, cost_price, total_h, mass }
+  }];
+
+  renderResult();
+}
+
+// ── Calculation: PULY SPA/SPB ────────────────────────────────────────────────
+function calcSPA() {
+  const grooves = val('sp-grooves');
+  const od      = val('sp-od');
+  const bushType= document.getElementById('sp-bush').value;
+  const bore    = val('sp-bore');
+  const qty     = val('sp-qty') || 1;
+
+  const D_phoi  = od + 20;
+  const F_width = grooves <= 2 ? 35 + (grooves-1)*12 : 35 + (grooves-1)*11;
+  const L_phoi  = F_width + 20;
+
+  document.getElementById('sp-d-phoi').value = D_phoi + ' mm';
+  const mass = phoi_mass(D_phoi, L_phoi, 7.2);
+  document.getElementById('sp-mass').value = mass.toFixed(2) + ' kg';
+
+  const phoi_cost  = mass * val('p-gg25');
+  const bush_cost  = bushPrice(bushType);
+  const labor_h    = 1.5 + grooves * 0.3 + 0.5; // turning + grooving + bush assembly
+  const labor_cost = labor_h * val('p-labor');
+  const overhead   = labor_cost * pct('p-overhead');
+  const cost_price = phoi_cost + bush_cost + labor_cost + overhead;
+  const unit_price = cost_price * (1 + pct('p-profit-gc'));
+
+  const spType = str('sp-type');
+  const hasKey = str('sp-key') === 'yes' ? ' + Then' : '';
+  const spec   = `${spType} ${od}-${grooves}R / TB-${bushType} / Lỗ ${bore}mm${hasKey} / GG25`;
+
+  ITEMS = [{
+    name: `Puly ${spType}`,
+    spec,
+    dvt: 'Bộ',
+    qty,
+    unitPrice: unit_price,
+    lineTotal: unit_price * qty,
+    detail: { phoi: phoi_cost, labor: labor_cost, ht: 0, overhead, cost_price, total_h: labor_h, mass }
+  }];
+
+  renderResult();
+}
+
+// ── Calculation: PULY TIMING ──────────────────────────────────────────────────
+function calcTiming() {
+  const Z     = val('tm-z');
+  const pitch = val('tm-pitch');
+  const width = val('tm-width');
+  const bore  = val('tm-bore');
+  const hubL  = val('tm-hub');
+  const mat   = document.getElementById('tm-mat').value;
+  const qty   = val('tm-qty') || 1;
+
+  const PD     = (Z * pitch) / Math.PI;
+  const OD     = PD - (pitch === 14 ? 9.2 : pitch === 8 ? 5.2 : pitch === 20 ? 13 : 4);
+  const D_phoi = Math.ceil(OD) + 20;
+  const L_phoi = width + 10 + Math.max(hubL - width, 0) + 10;
+
+  document.getElementById('tm-pd').value = PD.toFixed(1) + ' mm';
+  const density = mat === '7075' ? 2.81 : DENSITY[mat] || 7.85;
+  const mass    = phoi_mass(D_phoi, L_phoi, density);
+  document.getElementById('tm-mass').value = mass.toFixed(2) + ' kg';
+
+  const pricePerKg = mat === '7075' ? 180000 : materialPrice(mat);
+  const phoi_cost  = mass * pricePerKg;
+
+  // Timing pulley: CNC hobbing + boring
+  const hob_h   = 4.0;
+  const bore_h  = bore > 80 ? 2.0 : 1.5;
+  const total_h = hob_h + bore_h;
+  const labor_cost = total_h * val('p-labor');
+
+  const overhead   = labor_cost * pct('p-overhead');
+  const cost_price = phoi_cost + labor_cost + overhead;
+  const unit_price = cost_price * (1 + pct('p-profit-gc'));
+
+  const spec = `${Z}-${pitch}M-${width} / ${mat} / Bore Ø${bore}H7 / Hub L=${hubL}mm`;
+
+  ITEMS = [{
+    name: 'Puly Timing',
+    spec,
+    dvt: 'Bộ',
+    qty,
+    unitPrice: unit_price,
+    lineTotal: unit_price * qty,
+    detail: { phoi: phoi_cost, labor: labor_cost, ht: 0, overhead, cost_price, total_h, mass }
+  }];
+
+  renderResult();
+}
+
+// ── Calculation: CUSTOM ───────────────────────────────────────────────────────
+function calcCustom() {
+  ITEMS = [];
+  document.querySelectorAll('.custom-item').forEach((el, idx) => {
+    const name     = el.querySelector('.ci-name').value.trim() || `Hàng ${idx+1}`;
+    const material = +el.querySelector('.ci-material').value || 0;
+    const hours    = +el.querySelector('.ci-hours').value || 0;
+    const other    = +el.querySelector('.ci-other').value || 0;
+    const qty      = +el.querySelector('.ci-qty').value || 1;
+
+    const labor_cost = hours * val('p-labor');
+    const overhead   = labor_cost * pct('p-overhead');
+    const cost_price = material + labor_cost + other + overhead;
+    const unit_price = cost_price * (1 + pct('p-profit-gc'));
+
+    ITEMS.push({ name, spec: `Gia công – ${hours}h NC`, dvt: 'Cái', qty,
+      unitPrice: unit_price, lineTotal: unit_price * qty,
+      detail: { phoi: material, labor: labor_cost, ht: other, overhead, cost_price, total_h: hours, mass: 0 } });
+  });
+  renderResult();
+}
+
+function addCustomItem() {
+  const cont = document.getElementById('custom-items');
+  const idx  = cont.querySelectorAll('.custom-item').length;
+  const div  = document.createElement('div');
+  div.className = 'custom-item bg-gray-50 rounded-lg p-3 mb-3';
+  div.dataset.idx = idx;
+  div.innerHTML = `
+    <div class="flex justify-between items-center mb-2">
+      <span class="text-xs font-bold text-gray-500">Dòng ${idx+1}</span>
+      <button onclick="this.closest('.custom-item').remove(); calcCustom()" class="text-red-400 text-xs">✕ Xóa</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <div class="col-span-2"><label class="lbl">Tên hàng</label>
+        <input class="inp ci-name" placeholder="Mô tả chi tiết" oninput="calcCustom()"></div>
+      <div><label class="lbl">Giá vật tư (VND)</label>
+        <input type="number" class="inp ci-material" value="0" oninput="calcCustom()"></div>
+      <div><label class="lbl">Giờ nhân công</label>
+        <input type="number" class="inp ci-hours" value="4" step="0.5" oninput="calcCustom()"></div>
+      <div><label class="lbl">Chi phí khác (VND)</label>
+        <input type="number" class="inp ci-other" value="0" oninput="calcCustom()"></div>
+      <div><label class="lbl">Số lượng</label>
+        <input type="number" class="inp ci-qty" value="1" oninput="calcCustom()"></div>
+    </div>`;
+  cont.appendChild(div);
+  calcCustom();
+}
+
+// ── Render result table ───────────────────────────────────────────────────────
+function renderResult() {
+  const vat      = pct('p-vat');
+  SUBTOTAL       = ITEMS.reduce((s, i) => s + i.lineTotal, 0);
+  VAT_AMT        = SUBTOTAL * vat;
+  TOTAL          = SUBTOTAL + VAT_AMT;
+
+  let html = '';
+
+  // Detail breakdown per item
+  ITEMS.forEach((item, idx) => {
+    const d = item.detail;
+    html += `
+    <div class="mb-4">
+      <div class="text-xs font-bold text-blue-800 bg-blue-50 px-3 py-1 rounded-t-lg border-l-4 border-blue-500">
+        ${idx+1}. ${item.name} — ${item.spec}
+      </div>
+      <div class="border border-blue-100 rounded-b-lg overflow-hidden">
+        <div class="result-row px-3"><span class="text-gray-500">Phôi / Vật tư</span><span class="font-medium">${fmt(Math.round(d.phoi))} đ</span></div>
+        <div class="result-row px-3"><span class="text-gray-500">Nhân công (${d.total_h.toFixed(1)} giờ × ${fmt(val('p-labor'))} đ)</span><span class="font-medium">${fmt(Math.round(d.labor))} đ</span></div>
+        ${d.ht ? `<div class="result-row px-3"><span class="text-gray-500">Nhiệt luyện / Chi phí khác</span><span class="font-medium">${fmt(Math.round(d.ht))} đ</span></div>` : ''}
+        <div class="result-row px-3"><span class="text-gray-500">Overhead ${val('p-overhead')}%</span><span class="font-medium">${fmt(Math.round(d.overhead))} đ</span></div>
+        <div class="result-row px-3 bg-gray-50"><span class="font-semibold">Giá vốn / cái</span><span class="font-semibold">${fmt(Math.round(d.cost_price))} đ</span></div>
+        <div class="result-row px-3 bg-green-50"><span class="font-bold text-green-800">Đơn giá bán (LN ${val('p-profit-gc')}%) × SL ${item.qty}</span><span class="font-bold text-green-800">${fmt(Math.round(item.unitPrice))} đ / ${item.dvt}</span></div>
+        <div class="px-3 py-2 bg-green-100 flex justify-between"><span class="font-bold text-green-900">Thành tiền</span><span class="font-bold text-green-900 text-base">${fmt(Math.round(item.lineTotal))} đ</span></div>
+      </div>
+    </div>`;
+  });
+
+  // Summary
+  html += `
+  <div class="border-t-2 border-gray-300 pt-3 mt-2">
+    <div class="result-row"><span class="font-semibold">Cộng tiền hàng (chưa VAT)</span><span class="font-semibold">${fmt(Math.round(SUBTOTAL))} đ</span></div>
+    <div class="result-row"><span class="text-gray-500">Thuế VAT (${val('p-vat')}%)</span><span>${fmt(Math.round(VAT_AMT))} đ</span></div>
+    <div class="flex justify-between py-3 mt-1 rounded-lg px-3" style="background:var(--dhp-dark)">
+      <span class="text-white font-bold text-base">TỔNG CỘNG (đã VAT)</span>
+      <span class="text-yellow-300 font-bold text-xl">${fmt(Math.round(TOTAL))} đ</span>
+    </div>
+  </div>`;
+
+  document.getElementById('result-area').innerHTML = html;
+}
+
+// ── Preview / Print ───────────────────────────────────────────────────────────
+function togglePreview(show) {
+  if (show) buildPreview();
+  document.querySelector('.max-w-3xl.px-4.py-5').classList.toggle('hidden', show);
+  document.getElementById('preview').classList.toggle('hidden', !show);
+}
+
+function buildPreview() {
+  // Meta
+  document.getElementById('pv-meta').innerHTML = `
+    <div><b>Mã báo giá:</b> ${str('quoteId')}</div>
+    <div><b>Ngày:</b> ${str('quoteDate')}</div>
+    <div><b>Khách hàng:</b> ${str('customer')}</div>
+    <div><b>Người lập:</b> ${str('author')}</div>
+    ${str('quoteNote') ? `<div class="col-span-2"><b>Ghi chú:</b> ${str('quoteNote')}</div>` : ''}
+  `;
+  // Rows
+  let rows = '';
+  ITEMS.forEach((item, idx) => {
+    rows += `<tr class="${idx%2===0?'bg-white':'bg-gray-50'}">
+      <td class="border px-2 py-2">${idx+1}</td>
+      <td class="border px-2 py-2 font-medium">${item.name}</td>
+      <td class="border px-2 py-2 text-xs">${item.spec}</td>
+      <td class="border px-2 py-2 text-center">${item.dvt}</td>
+      <td class="border px-2 py-2 text-center">${item.qty}</td>
+      <td class="border px-2 py-2 text-right">${fmt(Math.round(item.unitPrice))}</td>
+      <td class="border px-2 py-2 text-right font-semibold">${fmt(Math.round(item.lineTotal))}</td>
+    </tr>`;
+  });
+  document.getElementById('pv-rows').innerHTML = rows;
+
+  // Footer
+  document.getElementById('pv-foot').innerHTML = `
+    <tr><td colspan="6" class="border px-2 py-2 text-right font-semibold">Cộng chưa VAT</td>
+        <td class="border px-2 py-2 text-right font-semibold">${fmt(Math.round(SUBTOTAL))}</td></tr>
+    <tr><td colspan="6" class="border px-2 py-2 text-right">VAT (${val('p-vat')}%)</td>
+        <td class="border px-2 py-2 text-right">${fmt(Math.round(VAT_AMT))}</td></tr>
+    <tr style="background: var(--dhp-dark); color: white;">
+      <td colspan="6" class="border px-2 py-2 text-right font-bold">TỔNG CỘNG (đã VAT)</td>
+      <td class="border px-2 py-2 text-right font-bold text-lg">${fmt(Math.round(TOTAL))}</td>
+    </tr>`;
+
+  document.getElementById('pv-author').textContent = str('author') + ' | DHP Tech | tech.manager@dhp-corp.com.vn';
+}
+
+// ── Email ─────────────────────────────────────────────────────────────────────
+function generateEmail() {
+  if (ITEMS.length === 0) { alert('Vui lòng nhập thông số sản phẩm trước!'); return; }
+
+  const qid  = str('quoteId') || 'DHP-BG-' + Date.now();
+  const cust = str('customer') || 'Quý khách';
+  const note = str('quoteNote');
+
+  let body = `Kính gửi ${cust},\n\n`;
+  body += `Đại Hồng Phát xin gửi báo giá ${qid} như sau:\n\n`;
+  body += `${'─'.repeat(60)}\n`;
+  body += `${'No.'.padEnd(4)} ${'Tên hàng'.padEnd(20)} ${'Qui cách'.padEnd(30)} ${'SL'.padStart(4)} ${'Đơn giá'.padStart(14)} ${'Thành tiền'.padStart(14)}\n`;
+  body += `${'─'.repeat(60)}\n`;
+
+  ITEMS.forEach((item, idx) => {
+    const n   = String(idx+1).padEnd(4);
+    const nm  = item.name.substring(0,20).padEnd(20);
+    const sp  = item.spec.substring(0,30).padEnd(30);
+    const q   = String(item.qty).padStart(4);
+    const up  = fmt(Math.round(item.unitPrice)).padStart(14);
+    const lt  = fmt(Math.round(item.lineTotal)).padStart(14);
+    body += `${n} ${nm} ${sp} ${q} ${up} ${lt}\n`;
+  });
+
+  body += `${'─'.repeat(60)}\n`;
+  body += `${'Cộng chưa VAT:'.padStart(54)} ${fmt(Math.round(SUBTOTAL)).padStart(14)}\n`;
+  body += `${'VAT ('+val('p-vat')+'%):'.padStart(54)} ${fmt(Math.round(VAT_AMT)).padStart(14)}\n`;
+  body += `${'TỔNG CỘNG:'.padStart(54)} ${fmt(Math.round(TOTAL)).padStart(14)}\n`;
+  body += `${'─'.repeat(60)}\n\n`;
+  if (note) body += `Ghi chú: ${note}\n\n`;
+  body += `Điều khoản:\n`;
+  body += `• Giá có hiệu lực 15 ngày kể từ ngày báo giá\n`;
+  body += `• Thời gian giao hàng: 15-25 ngày làm việc sau khi xác nhận đơn\n`;
+  body += `• Thanh toán: 50% đặt cọc + 50% trước khi giao hàng\n`;
+  body += `• Giá trên là ước tính – sẽ xác nhận lại sau khi nhận bản vẽ kỹ thuật\n\n`;
+  body += `Trân trọng,\n${str('author')}\nĐại Hồng Phát | tech.manager@dhp-corp.com.vn\n`;
+
+  const subject = encodeURIComponent(`[Báo Giá] ${qid} – ${cust}`);
+  const bodyEnc = encodeURIComponent(body);
+  window.location.href = `mailto:tech.manager@dhp-corp.com.vn?subject=${subject}&body=${bodyEnc}`;
+}
+
+// ── Global recalc ─────────────────────────────────────────────────────────────
+function recalc() {
+  const t = str('productType');
+  if (t === 'hub')          calcHub();
+  else if (t === 'pulley_spa')    calcSPA();
+  else if (t === 'pulley_timing') calcTiming();
+  else                            calcCustom();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('quoteDate').value = today;
+  autoQuoteId();
+  switchProductForm();
+};
+</script>
+</body>
+</html>
