@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DHP – Tư Vấn & Báo Giá Khớp Nối</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--blue:#2F75B6;--dark:#1F3864;--gold:#F4B942;--green:#16a34a}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8}
+.inp{width:100%;border:1px solid #d1d5db;border-radius:6px;padding:8px 12px;font-size:13px;background:#fefce8}
+.inp:focus{outline:none;box-shadow:0 0 0 2px #3b82f6}
+select.inp{cursor:pointer}
+.inp-auto{width:100%;border:1px solid #bfdbfe;border-radius:6px;padding:8px 12px;font-size:13px;background:#eff6ff;color:#1d4ed8;font-weight:600}
+.inp-result{width:100%;border:1px solid #bbf7d0;border-radius:6px;padding:8px 12px;font-size:13px;background:#f0fdf4;color:#15803d;font-weight:700}
+.lbl{display:block;font-size:11px;font-weight:700;color:#6b7280;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+.card{background:white;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);border:1px solid #e5e7eb;padding:18px;margin-bottom:14px}
+.sec{font-size:12px;font-weight:800;color:white;padding:6px 14px;border-radius:8px;margin-bottom:12px;letter-spacing:.3px;background:var(--dark)}
+.btn{padding:9px 20px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;border:none;transition:opacity .15s}
+.btn:hover{opacity:.88}
+.btn-primary{background:var(--blue);color:white}
+.btn-green{background:var(--green);color:white}
+.btn-gray{background:#e5e7eb;color:#374151}
+.btn-gold{background:var(--gold);color:white}
+.chip{display:inline-flex;align-items:center;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:700;margin:2px}
+.chip-g{background:#dcfce7;color:#15803d}
+.chip-r{background:#fee2e2;color:#b91c1c}
+.chip-b{background:#dbeafe;color:#1e40af}
+.rec-card{border-radius:10px;border:2px solid #e5e7eb;overflow:hidden;margin-bottom:10px}
+.rec-card.top{border-color:var(--gold)}
+.rec-card.second{border-color:var(--blue)}
+.row-r{display:flex;justify-content:space-between;padding:6px 12px;border-bottom:1px solid #f3f4f6;font-size:12px}
+.tab{padding:7px 14px;font-size:12px;font-weight:700;border-bottom:2px solid transparent;cursor:pointer;color:#6b7280}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+@media print{.noprint{display:none!important}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="noprint sticky top-0 z-20 shadow-lg" style="background:var(--dark)">
+  <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div>
+      <div class="text-white font-bold text-sm">🔩 DHP – Tư Vấn & Báo Giá Khớp Nối</div>
+      <div class="text-blue-300 text-xs">Coupling Advisor + Auto Quotation | daihongphat.asia</div>
+    </div>
+    <button onclick="window.print()" class="bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-lg">🖨️ In</button>
+  </div>
+</div>
+
+<!-- STEP BAR -->
+<div class="noprint max-w-2xl mx-auto px-4 mt-4">
+  <div class="flex items-center gap-1">
+    <div id="s1" class="flex-1 text-center"><div id="sc1" class="w-7 h-7 rounded-full mx-auto flex items-center justify-center text-xs font-bold" style="background:var(--blue);color:white">1</div><div class="text-xs mt-0.5 text-gray-500 font-semibold" id="st1">Ứng dụng</div></div>
+    <div class="flex-1 h-px bg-gray-300"></div>
+    <div id="s2" class="flex-1 text-center"><div id="sc2" class="w-7 h-7 rounded-full mx-auto flex items-center justify-center text-xs font-bold bg-gray-200 text-gray-400">2</div><div class="text-xs mt-0.5 text-gray-400 font-semibold" id="st2">Thông số</div></div>
+    <div class="flex-1 h-px bg-gray-300"></div>
+    <div id="s3" class="flex-1 text-center"><div id="sc3" class="w-7 h-7 rounded-full mx-auto flex items-center justify-center text-xs font-bold bg-gray-200 text-gray-400">3</div><div class="text-xs mt-0.5 text-gray-400 font-semibold" id="st3">Yêu cầu</div></div>
+    <div class="flex-1 h-px bg-gray-300"></div>
+    <div id="s4" class="flex-1 text-center"><div id="sc4" class="w-7 h-7 rounded-full mx-auto flex items-center justify-center text-xs font-bold bg-gray-200 text-gray-400">4</div><div class="text-xs mt-0.5 text-gray-400 font-semibold" id="st4">Tư vấn</div></div>
+    <div class="flex-1 h-px bg-gray-300"></div>
+    <div id="s5" class="flex-1 text-center"><div id="sc5" class="w-7 h-7 rounded-full mx-auto flex items-center justify-center text-xs font-bold bg-gray-200 text-gray-400">5</div><div class="text-xs mt-0.5 text-gray-400 font-semibold" id="st5">Báo giá</div></div>
+  </div>
+</div>
+
+<div class="max-w-2xl mx-auto px-4 py-4">
+
+<!-- ═══ STEP 1 – ỨNG DỤNG ════════════════════════════════════════════════ -->
+<div id="step1">
+  <div class="card">
+    <div class="sec">1 · THIẾT BỊ & ỨNG DỤNG</div>
+    <div class="grid grid-cols-1 gap-3">
+      <div>
+        <label class="lbl">Loại thiết bị / máy móc</label>
+        <select id="appType" class="inp" onchange="updateKs()">
+          <option value="">— Chọn loại thiết bị —</option>
+          <optgroup label="Bơm & Máy nén">
+            <option value="pump_c">Bơm ly tâm (Centrifugal Pump)</option>
+            <option value="pump_p">Bơm định lượng / piston</option>
+            <option value="comp_s">Máy nén trục vít</option>
+            <option value="comp_r">Máy nén piston</option>
+          </optgroup>
+          <optgroup label="Quạt">
+            <option value="fan_c">Quạt ly tâm</option>
+            <option value="fan_a">Quạt hướng trục</option>
+          </optgroup>
+          <optgroup label="Vận chuyển">
+            <option value="conv">Băng tải</option>
+            <option value="elev">Gầu tải</option>
+            <option value="screw">Vít tải</option>
+          </optgroup>
+          <optgroup label="Gia công kim loại">
+            <option value="cnc">Máy tiện / phay CNC</option>
+            <option value="press">Máy dập / ép</option>
+            <option value="roll">Máy cán thép</option>
+          </optgroup>
+          <optgroup label="Hóa chất & Thực phẩm">
+            <option value="agit">Máy khuấy / trộn</option>
+            <option value="ext">Máy đùn (Extruder)</option>
+            <option value="food">Thiết bị thực phẩm</option>
+          </optgroup>
+          <optgroup label="Khác">
+            <option value="gen">Máy phát điện</option>
+            <option value="test">Băng thử / Dynamometer</option>
+            <option value="gen2">Ứng dụng chung</option>
+          </optgroup>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Mô tả thêm</label>
+        <input id="appDesc" class="inp" placeholder="VD: Bơm nước biển tốc độ cao, môi trường ăn mòn...">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="lbl">Loại dẫn động</label>
+          <select id="driveType" class="inp">
+            <option value="motor">Motor điện – trực tiếp</option>
+            <option value="vfd">Motor điện – biến tần VFD</option>
+            <option value="diesel">Động cơ diesel</option>
+            <option value="turbine">Turbine hơi / khí</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Chế độ tải</label>
+          <select id="dutyType" class="inp" onchange="updateKs()">
+            <option value="light">Tải nhẹ – êm</option>
+            <option value="medium" selected>Tải trung bình</option>
+            <option value="heavy">Tải nặng – va đập</option>
+            <option value="shock">Va đập mạnh</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex justify-end"><button class="btn btn-primary" onclick="go(2)">Tiếp theo →</button></div>
+</div>
+
+<!-- ═══ STEP 2 – THÔNG SỐ ════════════════════════════════════════════════ -->
+<div id="step2" class="hidden">
+  <div class="card">
+    <div class="sec">2 · THÔNG SỐ KỸ THUẬT</div>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="lbl">Công suất P (kW)</label>
+        <input id="powerKw" type="number" class="inp" placeholder="VD: 75" oninput="calcTorque()">
+      </div>
+      <div>
+        <label class="lbl">Tốc độ n (RPM)</label>
+        <input id="speedRpm" type="number" class="inp" placeholder="VD: 1450" oninput="calcTorque()">
+      </div>
+      <div class="col-span-2">
+        <label class="lbl">Mô men danh định Tn (Nm) — tự tính hoặc nhập tay</label>
+        <input id="torqueNm" type="number" class="inp-auto" placeholder="= P×9550/n">
+      </div>
+      <div>
+        <label class="lbl">Đường kính trục A d₁ (mm)</label>
+        <input id="shaftD1" type="number" class="inp" placeholder="VD: 60">
+      </div>
+      <div>
+        <label class="lbl">Đường kính trục B d₂ (mm)</label>
+        <input id="shaftD2" type="number" class="inp" placeholder="VD: 60">
+      </div>
+      <div class="col-span-2">
+        <label class="lbl">Mô men thiết kế Td = Tn × Ks</label>
+        <input id="torqueDesign" class="inp-auto" readonly>
+      </div>
+    </div>
+    <div class="mt-2 p-2 bg-blue-50 rounded-lg text-xs text-blue-700">
+      Hệ số tải Ks tự động theo thiết bị & chế độ: <b id="ksShow"></b>
+    </div>
+  </div>
+  <div class="flex justify-between"><button class="btn btn-gray" onclick="go(1)">← Quay lại</button><button class="btn btn-primary" onclick="go(3)">Tiếp theo →</button></div>
+</div>
+
+<!-- ═══ STEP 3 – YÊU CẦU ════════════════════════════════════════════════ -->
+<div id="step3" class="hidden">
+  <div class="card">
+    <div class="sec">3 · YÊU CẦU VẬN HÀNH</div>
+    <div class="grid grid-cols-2 gap-3 mb-3">
+      <div>
+        <label class="lbl">Bù lệch góc tối đa (°)</label>
+        <select id="misAngular" class="inp">
+          <option value="0.2">≤ 0.2° – rất chính xác</option>
+          <option value="0.5" selected>≤ 0.5° – tiêu chuẩn</option>
+          <option value="1.5">≤ 1.5° – thông thường</option>
+          <option value="3">≤ 3° – linh hoạt</option>
+          <option value="10">≤ 10°</option>
+          <option value="30">≤ 30° – cardan</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Bù lệch song song (mm)</label>
+        <select id="misParallel" class="inp">
+          <option value="0.05">≤ 0.05mm</option>
+          <option value="0.3" selected>≤ 0.3mm – tiêu chuẩn</option>
+          <option value="1">≤ 1mm</option>
+          <option value="3">≤ 3mm</option>
+          <option value="10">≤ 10mm</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Nhiệt độ (°C)</label>
+        <select id="tempEnv" class="inp">
+          <option value="normal">-20 → +80°C (thông thường)</option>
+          <option value="hot">+80 → +200°C</option>
+          <option value="cold">Lạnh sâu</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Môi trường</label>
+        <select id="envType" class="inp">
+          <option value="clean">Sạch – trong nhà</option>
+          <option value="dusty">Bụi – ngoài trời</option>
+          <option value="corrosive">Ăn mòn – hóa chất</option>
+          <option value="food">Thực phẩm / dược phẩm</option>
+          <option value="explosive">Nguy cơ nổ – Ex Zone</option>
+        </select>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="lbl">Yêu cầu đặc biệt</label>
+      <div class="grid grid-cols-2 gap-2 mt-1">
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer text-xs"><input type="checkbox" id="rNoBL"> Zero backlash (chính xác)</label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer text-xs"><input type="checkbox" id="rDamp"> Cần giảm chấn</label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer text-xs"><input type="checkbox" id="rNoLube"> Không bôi trơn</label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer text-xs"><input type="checkbox" id="rFail"> Failsafe</label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer text-xs"><input type="checkbox" id="rHiSpd"> Tốc độ cao (>3000 RPM)</label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer text-xs"><input type="checkbox" id="rRev"> Đảo chiều thường xuyên</label>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <input id="ctName"    class="inp" placeholder="Họ tên">
+      <input id="ctPhone"   class="inp" placeholder="Điện thoại">
+      <input id="ctCompany" class="inp" placeholder="Công ty">
+      <input id="ctEmail"   class="inp" placeholder="Email của bạn" type="email">
+    </div>
+  </div>
+  <div class="flex justify-between"><button class="btn btn-gray" onclick="go(2)">← Quay lại</button><button class="btn btn-primary" onclick="analyze()">🔍 Phân Tích →</button></div>
+</div>
+
+<!-- ═══ STEP 4 – TƯ VẤN ════════════════════════════════════════════════ -->
+<div id="step4" class="hidden">
+  <div class="card" id="summaryBar"></div>
+  <div class="flex gap-0 border-b border-gray-200 mb-3 noprint">
+    <div class="tab on" id="tab-rec"     onclick="switchTab('rec')">📋 Gợi ý</div>
+    <div class="tab"    id="tab-cmp"     onclick="switchTab('cmp')">📊 So sánh</div>
+    <div class="tab"    id="tab-guide"   onclick="switchTab('guide')">📖 Hướng dẫn</div>
+  </div>
+
+  <div id="tc-rec"><div id="recList"></div></div>
+
+  <div id="tc-cmp" class="hidden card overflow-x-auto">
+    <table class="w-full text-xs border-collapse" id="cmpTable">
+      <thead><tr style="background:var(--dark);color:white">
+        <th class="border px-2 py-2 text-left">Tiêu chí</th>
+        <th class="border px-2 py-2" id="ch1"></th>
+        <th class="border px-2 py-2" id="ch2"></th>
+        <th class="border px-2 py-2" id="ch3"></th>
+      </tr></thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+  </div>
+
+  <div id="tc-guide" class="hidden card text-sm text-gray-700 space-y-3">
+    <div class="p-3 bg-blue-50 rounded-lg"><b class="text-blue-800">1. Mô men thiết kế:</b> Td = Tn × Ks. Khớp nối phải có TKN ≥ Td.</div>
+    <div class="p-3 bg-green-50 rounded-lg"><b class="text-green-800">2. Tốc độ:</b> Không vượt quá 80% tốc độ tới hạn của khớp nối.</div>
+    <div class="p-3 bg-yellow-50 rounded-lg"><b class="text-yellow-800">3. Bù lệch:</b> Góc và song song xảy ra đồng thời. Canh trục chính xác → tuổi thọ cao hơn nhiều.</div>
+    <div class="p-3 bg-red-50 rounded-lg"><b class="text-red-800">4. Bore & then:</b> d₁, d₂ phải trong dải bore của model. Kiểm tra dung sai H7/H6 và kích thước rãnh then.</div>
+    <div class="p-3 bg-purple-50 rounded-lg"><b class="text-purple-800">5. Môi trường:</b> Ăn mòn → inox hoặc bọc bảo vệ. Thực phẩm → vật liệu FDA. Không bôi trơn → disc hoặc màng.</div>
+  </div>
+
+  <div class="flex gap-2 mt-3 noprint">
+    <button class="btn btn-gray flex-1" onclick="go(3)">← Chỉnh lại</button>
+    <button class="btn btn-primary flex-1" onclick="go(5)">💰 Tính giá gia công →</button>
+    <button class="btn btn-green flex-1" onclick="sendEmail('inquiry')">📧 Gửi yêu cầu</button>
+  </div>
+</div>
+
+<!-- ═══ STEP 5 – BÁO GIÁ ════════════════════════════════════════════════ -->
+<div id="step5" class="hidden">
+  <div class="card">
+    <div class="sec">5 · THÔNG TIN BÁO GIÁ</div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="lbl">Mã báo giá</label><input id="qId" class="inp" placeholder="Tự động"></div>
+      <div><label class="lbl">Ngày lập</label><input id="qDate" type="date" class="inp"></div>
+      <div><label class="lbl">Khách hàng</label><input id="qCust" class="inp" placeholder="Tên công ty"></div>
+      <div><label class="lbl">Người lập</label><input id="qAuthor" class="inp" value="Kiet / DHP Tech"></div>
+      <div class="col-span-2"><label class="lbl">Ghi chú</label><input id="qNote" class="inp" placeholder="VD: Gia công theo bản vẽ, SL: 1 SET"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">LOẠI SẢN PHẨM CẦN BÁO GIÁ</div>
+    <div class="mb-3">
+      <label class="lbl">Chọn loại</label>
+      <select id="pType" class="inp" onchange="switchPForm()">
+        <option value="hub">Hub gia công (Disc Coupling / Custom Hub)</option>
+        <option value="spa">Puly SPA/SPB (V-belt + Taper Bush)</option>
+        <option value="timing">Puly Timing (Synchronous)</option>
+        <option value="custom">Gia công khác (nhập tay)</option>
+      </select>
+    </div>
+
+    <!-- Hub -->
+    <div id="pf-hub">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="lbl">Vật liệu</label>
+          <select id="hMat" class="inp" onchange="calcHub()">
+            <option value="SCM440">SCM440 (Cr-Mo)</option>
+            <option value="C45">C45 / S45C</option>
+            <option value="GG25">GG25 (Gang)</option>
+            <option value="SS304">SS304</option>
+          </select>
+        </div>
+        <div><label class="lbl">D ngoài max (mm)</label><input id="hDout" type="number" class="inp" value="160" oninput="calcHub()"></div>
+        <div><label class="lbl">Chiều dài L (mm)</label><input id="hLen" type="number" class="inp" value="117.5" oninput="calcHub()"></div>
+        <div><label class="lbl">D bore (mm)</label><input id="hBore" type="number" class="inp" value="60" oninput="calcHub()"></div>
+        <div><label class="lbl">Dung sai bore</label>
+          <select id="hTol" class="inp" onchange="calcHub()">
+            <option value="H7">H7 tiêu chuẩn</option>
+            <option value="H6">H6 chặt hơn</option>
+            <option value="H8">H8</option>
+          </select>
+        </div>
+        <div><label class="lbl">Số lượng</label><input id="hQty" type="number" class="inp" value="1" oninput="calcHub()"></div>
+        <div class="col-span-2 flex items-center gap-3 bg-gray-50 p-2 rounded-lg">
+          <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold">
+            <input type="checkbox" id="hHT" onchange="calcHub()" class="w-4 h-4">
+            Nhiệt luyện HRC 30-32
+          </label>
+        </div>
+        <div><label class="lbl">D phôi (tự tính)</label><input id="hDphoi" class="inp-auto" readonly></div>
+        <div><label class="lbl">Khối lượng phôi (kg)</label><input id="hMass" class="inp-auto" readonly></div>
+      </div>
+    </div>
+
+    <!-- SPA -->
+    <div id="pf-spa" class="hidden">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="lbl">Loại rãnh</label><select id="spType" class="inp" onchange="calcSPA()"><option>SPA</option><option>SPB</option><option>SPC</option></select></div>
+        <div><label class="lbl">Số rãnh</label><select id="spG" class="inp" onchange="calcSPA()"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+        <div><label class="lbl">OD tiêu chuẩn (mm)</label><input id="spOD" type="number" class="inp" value="100" oninput="calcSPA()"></div>
+        <div><label class="lbl">Bush</label><select id="spBush" class="inp" onchange="calcSPA()"><option>1008</option><option>1108</option><option>1210</option><option value="1610" selected>1610</option><option>2012</option><option>2517</option><option>3020</option></select></div>
+        <div><label class="lbl">D bore (mm)</label><input id="spBore" type="number" class="inp" value="24" oninput="calcSPA()"></div>
+        <div><label class="lbl">Số lượng</label><input id="spQty" type="number" class="inp" value="1" oninput="calcSPA()"></div>
+        <div><label class="lbl">D phôi (tự tính)</label><input id="spDphoi" class="inp-auto" readonly></div>
+        <div><label class="lbl">Khối lượng (kg)</label><input id="spMass" class="inp-auto" readonly></div>
+      </div>
+    </div>
+
+    <!-- Timing -->
+    <div id="pf-timing" class="hidden">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="lbl">Số răng Z</label><input id="tmZ" type="number" class="inp" value="54" oninput="calcTiming()"></div>
+        <div><label class="lbl">Pitch (mm)</label><select id="tmPitch" class="inp" onchange="calcTiming()"><option value="5">5M</option><option value="8">8M</option><option value="14" selected>14M</option><option value="20">20M</option></select></div>
+        <div><label class="lbl">Bề rộng đai (mm)</label><input id="tmW" type="number" class="inp" value="85" oninput="calcTiming()"></div>
+        <div><label class="lbl">D bore (mm)</label><input id="tmBore" type="number" class="inp" value="60" oninput="calcTiming()"></div>
+        <div><label class="lbl">Hub length (mm)</label><input id="tmHub" type="number" class="inp" value="90" oninput="calcTiming()"></div>
+        <div><label class="lbl">Số lượng</label><input id="tmQty" type="number" class="inp" value="1" oninput="calcTiming()"></div>
+        <div><label class="lbl">PD tính toán</label><input id="tmPD" class="inp-auto" readonly></div>
+        <div><label class="lbl">Khối lượng (kg)</label><input id="tmMass" class="inp-auto" readonly></div>
+      </div>
+    </div>
+
+    <!-- Custom -->
+    <div id="pf-custom" class="hidden">
+      <div id="custItems">
+        <div class="cust-item bg-gray-50 rounded-lg p-3 mb-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="col-span-2"><label class="lbl">Tên hàng</label><input class="inp ci-name" placeholder="Mô tả chi tiết" oninput="calcCustom()"></div>
+            <div><label class="lbl">Giá vật tư (VND)</label><input type="number" class="inp ci-mat" value="0" oninput="calcCustom()"></div>
+            <div><label class="lbl">Giờ nhân công</label><input type="number" class="inp ci-hrs" value="4" step="0.5" oninput="calcCustom()"></div>
+            <div><label class="lbl">Chi phí khác</label><input type="number" class="inp ci-oth" value="0" oninput="calcCustom()"></div>
+            <div><label class="lbl">Số lượng</label><input type="number" class="inp ci-qty" value="1" oninput="calcCustom()"></div>
+          </div>
+        </div>
+      </div>
+      <button onclick="addCustItem()" class="text-xs text-blue-600 font-bold hover:underline">+ Thêm dòng hàng</button>
+    </div>
+  </div>
+
+  <!-- Pricing Params -->
+  <div class="card">
+    <div class="sec">THAM SỐ TÍNH GIÁ <span class="font-normal text-blue-200 text-xs">(cập nhật khi NCC thay đổi)</span></div>
+    <div class="grid grid-cols-2 gap-2">
+      <div><label class="lbl">SCM440 (VND/kg)</label><input id="pSCM" type="number" class="inp" value="70000" oninput="recalc()"></div>
+      <div><label class="lbl">C45 (VND/kg)</label><input id="pC45" type="number" class="inp" value="45000" oninput="recalc()"></div>
+      <div><label class="lbl">GG25 (VND/kg)</label><input id="pGG25" type="number" class="inp" value="35000" oninput="recalc()"></div>
+      <div><label class="lbl">SS304 (VND/kg)</label><input id="pSS" type="number" class="inp" value="120000" oninput="recalc()"></div>
+      <div><label class="lbl">Nhân công CNC (VND/h)</label><input id="pLabor" type="number" class="inp" value="80000" oninput="recalc()"></div>
+      <div><label class="lbl">Nhiệt luyện (VND/cái)</label><input id="pHT" type="number" class="inp" value="400000" oninput="recalc()"></div>
+      <div><label class="lbl">Bush 1610 (VND/cái)</label><input id="pBush" type="number" class="inp" value="185000" oninput="recalc()"></div>
+      <div><label class="lbl">Overhead xưởng (%)</label><input id="pOH" type="number" class="inp" value="15" oninput="recalc()"></div>
+      <div><label class="lbl">Lợi nhuận gia công (%)</label><input id="pLN" type="number" class="inp" value="22" oninput="recalc()"></div>
+      <div><label class="lbl">VAT (%)</label><input id="pVAT" type="number" class="inp" value="10" oninput="recalc()"></div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="card">
+    <div class="sec">KẾT QUẢ TÍNH GIÁ</div>
+    <div id="priceResult"><div class="text-gray-400 text-sm text-center py-4">Điền thông số bên trên...</div></div>
+  </div>
+
+  <div class="flex gap-2 noprint">
+    <button class="btn btn-gray" onclick="go(4)">← Tư vấn</button>
+    <button class="btn btn-green flex-1" onclick="sendEmail('quote')">📧 Tạo Email Báo Giá</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨️ In</button>
+  </div>
+</div>
+
+</div><!-- end max-w -->
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     DATA & LOGIC
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+// ── Coupling DB ───────────────────────────────────────────────────────────────
+const DB = {
+  disc:{id:'disc',name:'Khớp nối đĩa',en:'Disc Coupling',icon:'⚙️',color:'#2F75B6',
+    brand:'CK368 · Voith · R+W · Jakob',torqueMax:500000,speedMax:12000,
+    angMax:1.5,parMax:0.5,lube:false,damp:false,zbl:true,fail:false,hi:true,
+    price:'2–50 triệu VND/SET',torqueR:'10–500,000 Nm',speedR:'đến 12,000 RPM',
+    best:['bơm ly tâm','máy nén','turbine','CNC','test bench'],
+    pros:['Không bôi trơn','Zero backlash','Tốc độ cao','Tuổi thọ cao'],
+    cons:['Không bù lệch lớn','Chi phí cao hơn','Cần canh trục chính xác'],
+    models:[{m:'CK368-DSC-N90',b:'Ø40–90mm',t:'4,600 Nm',s:'5,000 RPM'},
+            {m:'CK368-DSC-N160',b:'Ø60–160mm',t:'18,000 Nm',s:'3,600 RPM'},
+            {m:'CK368-DSC-N280',b:'Ø80–280mm',t:'75,000 Nm',s:'2,400 RPM'}],
+    note:'Phù hợp nhất cho ứng dụng chính xác, tốc độ cao. DHP gia công Hub theo bản vẽ khách hàng.'},
+  jaw:{id:'jaw',name:'Khớp nối đàn hồi (Jaw)',en:'Jaw / Claw Coupling',icon:'🔧',color:'#16a34a',
+    brand:'KTR ROTEX · Lovejoy · TB Wood\'s · Fenner',torqueMax:30000,speedMax:5000,
+    angMax:2,parMax:1,lube:false,damp:true,zbl:false,fail:true,hi:false,
+    price:'0.5–5 triệu VND/SET',torqueR:'5–30,000 Nm',speedR:'đến 5,000 RPM',
+    best:['băng tải','quạt','bơm','máy khuấy','thực phẩm'],
+    pros:['Giảm chấn tốt','Failsafe','Giá thấp','Dễ lắp'],
+    cons:['Có backlash','Spider cần thay định kỳ','Không phù hợp tốc độ cao'],
+    models:[{m:'KTR ROTEX 42',b:'đến 45mm',t:'200 Nm',s:'5,700 RPM'},
+            {m:'KTR ROTEX 90',b:'đến 80mm',t:'1,400 Nm',s:'3,400 RPM'},
+            {m:'KTR ROTEX 160',b:'đến 130mm',t:'8,000 Nm',s:'2,100 RPM'}],
+    note:'Lựa chọn kinh tế nhất cho công nghiệp chung. Spider thay dễ, sẵn hàng.'},
+  gear:{id:'gear',name:'Khớp nối răng',en:'Gear Coupling',icon:'⚙',color:'#7c3aed',
+    brand:'Rexnord · Falk · Lovejoy',torqueMax:5000000,speedMax:4000,
+    angMax:3,parMax:3,lube:true,damp:false,zbl:false,fail:false,hi:false,
+    price:'5–200 triệu VND/SET',torqueR:'1,000–5,000,000 Nm',speedR:'đến 4,000 RPM',
+    best:['cán thép','máy đùn nặng','khai thác mỏ'],
+    pros:['Mô men rất lớn','Bù lệch tốt','Bền với tải nặng'],
+    cons:['Cần bôi trơn','Có backlash','Cồng kềnh'],
+    models:[{m:'GC-2060',b:'đến 95mm',t:'10,000 Nm',s:'3,000 RPM'},
+            {m:'GC-2090',b:'đến 160mm',t:'50,000 Nm',s:'2,000 RPM'},
+            {m:'GC-2120',b:'đến 240mm',t:'200,000 Nm',s:'1,500 RPM'}],
+    note:'Tiêu chuẩn công nghiệp nặng. Bảo trì bôi trơn nghiêm túc.'},
+  cardan:{id:'cardan',name:'Khớp nối các đăng',en:'Universal Joint / Cardan',icon:'🔩',color:'#d97706',
+    brand:'GWN · Voith · Walterscheid · CK368',torqueMax:2000000,speedMax:2000,
+    angMax:30,parMax:50,lube:true,damp:false,zbl:false,fail:false,hi:false,
+    price:'3–150 triệu VND/SET',torqueR:'100–2,000,000 Nm',speedR:'đến 2,000 RPM',
+    best:['cán thép','máy dập','nông nghiệp'],
+    pros:['Bù lệch góc rất lớn','Truyền mô men xa','Có telescopic'],
+    cons:['Không đồng tốc góc lớn','Cần bôi trơn','Rung ở góc lớn + tốc độ cao'],
+    models:[{m:'GWN-25×50',b:'đến 25mm',t:'280 Nm',s:'3,000 RPM'},
+            {m:'GWN-55×120',b:'đến 55mm',t:'2,000 Nm',s:'2,000 RPM'},
+            {m:'GWN-100×250',b:'đến 100mm',t:'15,000 Nm',s:'1,200 RPM'}],
+    note:'Khi cần bù lệch góc lớn. DHP phân phối GWN và gia công cardan shaft.'},
+  membrane:{id:'membrane',name:'Khớp nối màng',en:'Membrane / Diaphragm',icon:'🌀',color:'#0891b2',
+    brand:'Rexnord Thomas · R+W · Vulkan',torqueMax:800000,speedMax:15000,
+    angMax:0.5,parMax:0.2,lube:false,damp:false,zbl:true,fail:false,hi:true,
+    price:'5–100 triệu VND/SET',torqueR:'50–800,000 Nm',speedR:'đến 15,000 RPM',
+    best:['turbine','máy nén cao tốc','máy phát','test bench'],
+    pros:['Zero backlash tuyệt đối','Tốc độ rất cao','Không bôi trơn','Nhiệt độ cao'],
+    cons:['Chi phí cao nhất','Không bù lệch lớn','Cần canh trục rất chính xác'],
+    models:[{m:'Thomas 50RA',b:'đến 75mm',t:'560 Nm',s:'12,000 RPM'},
+            {m:'Thomas 71RA',b:'đến 110mm',t:'2,000 Nm',s:'9,000 RPM'},
+            {m:'Thomas 100RA',b:'đến 160mm',t:'9,000 Nm',s:'6,000 RPM'}],
+    note:'Cho ứng dụng precision cao nhất. Turbine, máy nén công nghiệp lớn.'},
+  rigid:{id:'rigid',name:'Khớp nối cứng (Flange)',en:'Rigid Coupling',icon:'🔒',color:'#6b7280',
+    brand:'Flange / Clamp coupling',torqueMax:10000000,speedMax:3600,
+    angMax:0,parMax:0,lube:false,damp:false,zbl:true,fail:false,hi:false,
+    price:'0.2–5 triệu VND/SET',torqueR:'50–10,000,000 Nm',speedR:'đến 3,600 RPM',
+    best:['trục được đỡ giữa','kết nối trục dài'],
+    pros:['Đơn giản nhất','Giá thấp nhất','Zero backlash'],
+    cons:['KHÔNG bù lệch – 2 trục phải thẳng tuyệt đối','Không hấp thụ rung'],
+    models:[{m:'Flange FC-60',b:'đến 60mm',t:'1,000 Nm',s:'3,000 RPM'},
+            {m:'Flange FC-100',b:'đến 100mm',t:'5,000 Nm',s:'2,400 RPM'},
+            {m:'Flange FC-180',b:'đến 180mm',t:'30,000 Nm',s:'1,800 RPM'}],
+    note:'CHỈ dùng khi 2 trục cùng ổ đỡ hoặc canh thẳng hoàn toàn.'}
+};
+
+const KS={pump_c:{light:1.25,medium:1.5,heavy:1.75,shock:2.0},pump_p:{light:1.5,medium:1.75,heavy:2.0,shock:2.5},
+  comp_s:{light:1.5,medium:1.75,heavy:2.0,shock:2.5},comp_r:{light:2.0,medium:2.5,heavy:3.0,shock:3.5},
+  fan_c:{light:1.25,medium:1.5,heavy:1.75,shock:2.0},fan_a:{light:1.25,medium:1.5,heavy:1.75,shock:2.0},
+  conv:{light:1.5,medium:1.75,heavy:2.0,shock:2.5},elev:{light:1.75,medium:2.0,heavy:2.5,shock:3.0},
+  screw:{light:1.5,medium:1.75,heavy:2.0,shock:2.5},cnc:{light:1.25,medium:1.5,heavy:1.75,shock:2.0},
+  press:{light:2.0,medium:2.5,heavy:3.0,shock:3.5},roll:{light:2.0,medium:2.5,heavy:3.0,shock:3.5},
+  agit:{light:1.5,medium:1.75,heavy:2.25,shock:2.75},ext:{light:1.75,medium:2.0,heavy:2.5,shock:3.0},
+  food:{light:1.25,medium:1.5,heavy:1.75,shock:2.0},gen:{light:1.5,medium:1.75,heavy:2.0,shock:2.5},
+  test:{light:1.25,medium:1.5,heavy:1.75,shock:2.0},gen2:{light:1.25,medium:1.5,heavy:1.75,shock:2.25}};
+
+const DENSITY={SCM440:7.85,C45:7.85,GG25:7.2,SS304:7.93};
+const PRICE_ID={SCM440:'pSCM',C45:'pC45',GG25:'pGG25',SS304:'pSS'};
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let scored=[], ITEMS=[], SUBTOTAL=0, VAT_AMT=0, TOTAL=0;
+
+// ── Nav ───────────────────────────────────────────────────────────────────────
+function go(n){
+  [1,2,3,4,5].forEach(i=>{
+    document.getElementById(`step${i}`).classList.toggle('hidden',i!==n);
+    const c=document.getElementById(`sc${i}`),t=document.getElementById(`st${i}`);
+    if(i<n){c.style.cssText='background:#16a34a;color:white';c.textContent='✓';t.style.color='#15803d';}
+    else if(i===n){c.style.cssText='background:var(--blue);color:white';c.textContent=i;t.style.color='var(--blue)';}
+    else{c.style.cssText='background:#e5e7eb;color:#9ca3af';c.textContent=i;t.style.color='#9ca3af';}
+  });
+  if(n===5){autoFillQuote();recalc();}
+}
+
+function switchTab(t){
+  ['rec','cmp','guide'].forEach(x=>{
+    document.getElementById(`tc-${x}`).classList.toggle('hidden',x!==t);
+    document.getElementById(`tab-${x}`).classList.toggle('on',x===t);
+  });
+}
+
+// ── Ks & Torque ───────────────────────────────────────────────────────────────
+function getKs(){const a=v('appType')||'gen2',d=v('dutyType');return(KS[a]||KS.gen2)[d]||1.5;}
+function updateKs(){const k=getKs();el('ksShow').textContent=`Ks = ${k}`;const Tn=+el('torqueNm').value||0;if(Tn>0)el('torqueDesign').value=`${Math.round(Tn*k)} Nm (Tn × ${k})`;}
+function calcTorque(){const P=+el('powerKw').value,n=+el('speedRpm').value;if(P>0&&n>0){const t=Math.round(P*9550/n);el('torqueNm').value=t;el('torqueDesign').value=`${Math.round(t*getKs())} Nm (Tn × ${getKs()})`;el('ksShow').textContent=`Ks = ${getKs()}`;}}
+
+// ── Scoring ───────────────────────────────────────────────────────────────────
+function analyze(){
+  const ang=+v('misAngular'),par=+v('misParallel');
+  const Tn=+el('torqueNm').value||100;
+  const Td=Tn*getKs();
+  const spd=+el('speedRpm').value||1000;
+  const appTxt=el('appType').selectedOptions[0]?.text||'';
+  const needDamp=el('rDamp').checked,needZBL=el('rNoBL').checked,needNoLube=el('rNoLube').checked;
+  const needFail=el('rFail').checked,needHiSpd=el('rHiSpd').checked,needRev=el('rRev').checked;
+  const food=v('envType')==='food';
+
+  scored=Object.values(DB).map(c=>{
+    let score=0,ok=true,why=[],warn=[];
+    if(Td>c.torqueMax){ok=false;warn.push(`Mô men ${Math.round(Td)} Nm vượt max ${c.torqueMax} Nm`);}
+    if(spd>c.speedMax){ok=false;warn.push(`Tốc độ ${spd} RPM vượt max ${c.speedMax} RPM`);}
+    if(ang>c.angMax&&c.angMax>0){ok=false;warn.push(`Bù lệch góc ${ang}° vượt max ${c.angMax}°`);}
+    if(!ok)return{...c,score:-1,ok,why,warn};
+
+    if(Td>=10&&Td<=c.torqueMax*.8){score+=30;why.push('Mô men trong dải tối ưu');}
+    if(spd<=c.speedMax*.8)score+=15;
+    if(needDamp&&c.damp){score+=25;why.push('Có giảm chấn');}
+    if(needZBL&&c.zbl){score+=25;why.push('Zero backlash');}
+    if(needNoLube&&!c.lube){score+=20;why.push('Không cần bôi trơn');}
+    if(needHiSpd&&c.hi){score+=20;why.push('Phù hợp tốc độ cao');}
+    if(needFail&&c.fail){score+=15;why.push('Failsafe');}
+    if(food&&c.id==='jaw')score+=15;
+    if(c.lube&&needNoLube){score-=20;warn.push('Yêu cầu bôi trơn');}
+    if(!c.damp&&needDamp){score-=10;warn.push('Không giảm chấn');}
+    const inBest=c.best.some(b=>appTxt.toLowerCase().includes(b));
+    if(inBest){score+=20;why.push('Phù hợp với thiết bị');}
+    return{...c,score,ok,why,warn};
+  }).sort((a,b)=>b.score-a.score);
+
+  renderStep4(Td,spd,ang,par);
+  go(4);
+}
+
+function renderStep4(Td,spd,ang,par){
+  const d1=v('shaftD1'),d2=v('shaftD2');
+  el('summaryBar').innerHTML=`
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+      <div class="bg-blue-50 rounded-lg p-2"><div class="text-gray-400">Mô men thiết kế</div><div class="font-bold text-blue-700">${Math.round(Td).toLocaleString('vi-VN')} Nm</div><div class="text-gray-400">Ks=${getKs()}</div></div>
+      <div class="bg-green-50 rounded-lg p-2"><div class="text-gray-400">Tốc độ</div><div class="font-bold text-green-700">${spd} RPM</div></div>
+      <div class="bg-yellow-50 rounded-lg p-2"><div class="text-gray-400">Bù lệch</div><div class="font-bold text-yellow-700">${ang}° / ${par}mm</div></div>
+      <div class="bg-purple-50 rounded-lg p-2"><div class="text-gray-400">Trục d₁/d₂</div><div class="font-bold text-purple-700">${d1||'?'}/${d2||'?'} mm</div></div>
+    </div>`;
+
+  const ok=scored.filter(c=>c.ok);
+  const top=Math.max(...ok.map(c=>c.score),1);
+
+  let html='';
+  scored.slice(0,6).forEach((c,i)=>{
+    const rank=i+1;
+    const pct=c.ok?Math.max(5,c.score/top*100):5;
+    const bcolor=!c.ok?'#ef4444':rank===1?'#F4B942':rank===2?'#2F75B6':'#9ca3af';
+    const badge=rank===1?'🥇 Phù hợp nhất':rank===2?'🥈 Lựa chọn tốt':rank===3?'🥉 Xem xét':c.ok?'Có thể dùng':'⛔ Không phù hợp';
+    html+=`<div class="rec-card ${rank===1?'top':rank===2?'second':''}">
+      <div class="px-3 py-2 flex items-center justify-between" style="background:${c.ok?c.color+'18':'#fef2f2'}">
+        <div class="flex items-center gap-2"><span class="text-xl">${c.icon}</span>
+          <div><div class="font-bold text-sm" style="color:${c.ok?c.color:'#dc2626'}">${c.name}</div>
+          <div class="text-xs text-gray-400">${c.en}</div></div></div>
+        <span class="text-xs font-bold px-2 py-1 rounded-full text-white" style="background:${c.ok?c.color:'#fca5a5'};font-size:10px">${badge}</span>
+      </div>
+      <div class="px-3 py-3">
+        <div class="flex items-center gap-2 mb-2">
+          <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden"><div style="width:${pct}%;background:${bcolor};height:100%;border-radius:99px"></div></div>
+          <span class="text-xs font-bold" style="color:${bcolor}">${c.ok?Math.round(c.score):'N/A'}</span>
+        </div>
+        ${c.why.length?`<div class="flex flex-wrap">${c.why.map(w=>`<span class="chip chip-g">✓ ${w}</span>`).join('')}</div>`:''}
+        ${c.warn.length?`<div class="flex flex-wrap">${c.warn.map(w=>`<span class="chip chip-r">⚠ ${w}</span>`).join('')}</div>`:''}
+        ${c.ok?`
+        <div class="grid grid-cols-2 gap-x-3 text-xs text-gray-500 mt-2">
+          <div><b>Hãng:</b> ${c.brand}</div><div><b>Mô men:</b> ${c.torqueR}</div>
+          <div><b>Tốc độ:</b> ${c.speedR}</div><div><b>Giá tham khảo:</b> ${c.price}</div>
+        </div>
+        <div class="text-xs text-gray-400 italic mt-1">${c.note}</div>
+        <details class="mt-2 text-xs">
+          <summary class="text-blue-600 font-semibold cursor-pointer hover:underline">Xem model & ưu/nhược điểm</summary>
+          <table class="w-full border-collapse mt-1"><thead><tr class="bg-gray-50"><th class="border px-2 py-1 text-left">Model</th><th class="border px-2 py-1">Bore</th><th class="border px-2 py-1">Torque</th><th class="border px-2 py-1">Speed</th></tr></thead>
+          <tbody>${c.models.map(m=>`<tr><td class="border px-2 py-1 font-mono">${m.m}</td><td class="border px-2 py-1 text-center">${m.b}</td><td class="border px-2 py-1 text-center">${m.t}</td><td class="border px-2 py-1 text-center">${m.s}</td></tr>`).join('')}</tbody></table>
+          <div class="grid grid-cols-2 gap-2 mt-2">
+            <div class="bg-green-50 rounded p-2"><b class="text-green-700">✅ Ưu điểm</b>${c.pros.map(p=>`<div class="text-green-600">• ${p}</div>`).join('')}</div>
+            <div class="bg-red-50 rounded p-2"><b class="text-red-700">⚠ Nhược</b>${c.cons.map(p=>`<div class="text-red-600">• ${p}</div>`).join('')}</div>
+          </div>
+        </details>
+        <button onclick="go(5)" class="mt-2 w-full text-xs font-bold py-1.5 rounded-lg text-white" style="background:${c.color}">💰 Tính giá gia công →</button>
+        `:`<div class="text-xs text-red-500 py-1">${c.warn.join(' | ')}</div>`}
+      </div>
+    </div>`;
+  });
+  el('recList').innerHTML=html;
+
+  // Compare table
+  const top3=ok.slice(0,3);
+  top3.forEach((c,i)=>{const h=document.getElementById(`ch${i+1}`);if(h)h.textContent=c.name;});
+  const rows=[['Mô men tối đa',top3.map(c=>c.torqueR)],['Tốc độ max',top3.map(c=>c.speedR)],
+    ['Bù lệch góc',top3.map(c=>c.angMax+'°')],['Bù lệch song song',top3.map(c=>c.parMax+'mm')],
+    ['Cần bôi trơn',top3.map(c=>c.lube?'⚠ Có':'✅ Không')],
+    ['Giảm chấn',top3.map(c=>c.damp?'✅ Có':'—')],['Zero backlash',top3.map(c=>c.zbl?'✅ Có':'—')],
+    ['Giá tham khảo',top3.map(c=>c.price)],['Hãng',top3.map(c=>c.brand)]];
+  el('cmpBody').innerHTML=rows.map((r,i)=>`<tr class="${i%2?'bg-gray-50':'bg-white'}"><td class="border px-2 py-1.5 font-semibold text-xs text-gray-600">${r[0]}</td>${r[1].map(v=>`<td class="border px-2 py-1.5 text-center text-xs">${v}</td>`).join('')}</tr>`).join('');
+}
+
+// ── Auto-fill quote from advisor ──────────────────────────────────────────────
+function autoFillQuote(){
+  const today=new Date().toISOString().split('T')[0];
+  el('qDate').value=today;
+  const cust=el('ctCompany').value||el('ctName').value;
+  if(cust)el('qCust').value=cust;
+  const d1=+v('shaftD1');
+  if(d1>0){el('hBore').value=d1;calcHub();}
+  const c=el('qCust').value.substring(0,5).toUpperCase().replace(/\s/g,'')||'KH';
+  const d=new Date();el('qId').value=`DHP-${c}-${d.getDate()}${d.getMonth()+1}${String(d.getFullYear()).slice(-2)}`;
+}
+
+// ── Product form switch ───────────────────────────────────────────────────────
+function switchPForm(){
+  const t=v('pType');
+  ['hub','spa','timing','custom'].forEach(x=>el(`pf-${x}`).classList.toggle('hidden',x!==t));
+  recalc();
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const el=id=>document.getElementById(id);
+const v=id=>el(id)?.value||'';
+const n=id=>+el(id)?.value||0;
+const pct=id=>n(id)/100;
+const fmt=x=>Math.round(x).toLocaleString('vi-VN');
+function matPrice(m){return n(PRICE_ID[m]||'pC45');}
+function mass(D,L,dens){return Math.PI/4*Math.pow(D/100,2)*(L/100)*dens;}
+
+// ── Hub calc ──────────────────────────────────────────────────────────────────
+function calcHub(){
+  const mat=v('hMat'),Dout=n('hDout'),L=n('hLen'),bore=n('hBore'),qty=n('hQty')||1;
+  const Dp=Dout+10,Lp=L+10;
+  el('hDphoi').value=Dp+' mm';
+  const dens=DENSITY[mat]||7.85;
+  const m=mass(Dp,Lp,dens);
+  el('hMass').value=m.toFixed(2)+' kg';
+  const phoi=m*matPrice(mat);
+  const tol=v('hTol');
+  const th=Dout>150?2.5:2.0;
+  const bh=bore>80?2.5:bore>50?2.0:1.5+(tol==='H6'?.5:0);
+  const labor=(th+bh)*n('pLabor');
+  const ht=el('hHT').checked?n('pHT'):0;
+  const oh=labor*pct('pOH');
+  const cost=phoi+labor+ht+oh;
+  const price=cost*(1+pct('pLN'));
+  const htTxt=el('hHT').checked?' / HRC 30-32':'';
+  ITEMS=[{name:'Hub gia công',spec:`${mat}/Ø${Dout}/Bore Ø${bore}${v('hTol')}${htTxt}`,dvt:'Cái',qty,unitPrice:price,lineTotal:price*qty,d:{phoi,labor,ht,oh,cost,th:th+bh,m}}];
+  renderPrice();
+}
+
+// ── SPA calc ──────────────────────────────────────────────────────────────────
+function calcSPA(){
+  const g=n('spG'),od=n('spOD'),qty=n('spQty')||1;
+  const Dp=od+20,Fw=35+(g-1)*12,Lp=Fw+20;
+  el('spDphoi').value=Dp+' mm';
+  const m=mass(Dp,Lp,7.2);
+  el('spMass').value=m.toFixed(2)+' kg';
+  const phoi=m*n('pGG25');
+  const bush=n('pBush');
+  const lh=1.5+g*0.3+0.5,labor=lh*n('pLabor');
+  const oh=labor*pct('pOH'),cost=phoi+bush+labor+oh;
+  const price=cost*(1+pct('pLN'));
+  ITEMS=[{name:`Puly ${v('spType')}`,spec:`${v('spType')} ${od}-${g}R/TB-${v('spBush')}`,dvt:'Bộ',qty,unitPrice:price,lineTotal:price*qty,d:{phoi,labor,ht:0,oh,cost,th:lh,m}}];
+  renderPrice();
+}
+
+// ── Timing calc ───────────────────────────────────────────────────────────────
+function calcTiming(){
+  const Z=n('tmZ'),pitch=n('tmPitch'),w=n('tmW'),bore=n('tmBore'),hubL=n('tmHub'),qty=n('tmQty')||1;
+  const PD=(Z*pitch)/Math.PI;
+  const OD=PD-(pitch===14?9.2:pitch===8?5.2:pitch===20?13:4);
+  const Dp=Math.ceil(OD)+20,Lp=w+10+Math.max(hubL-w,0)+10;
+  el('tmPD').value=PD.toFixed(1)+' mm';
+  const m=mass(Dp,Lp,7.85);
+  el('tmMass').value=m.toFixed(2)+' kg';
+  const phoi=m*n('pC45'),lh=4+( bore>80?2:1.5),labor=lh*n('pLabor');
+  const oh=labor*pct('pOH'),cost=phoi+labor+oh;
+  const price=cost*(1+pct('pLN'));
+  ITEMS=[{name:'Puly Timing',spec:`${Z}-${pitch}M-${w}/C45/Bore Ø${bore}H7`,dvt:'Bộ',qty,unitPrice:price,lineTotal:price*qty,d:{phoi,labor,ht:0,oh,cost,th:lh,m}}];
+  renderPrice();
+}
+
+// ── Custom calc ───────────────────────────────────────────────────────────────
+function calcCustom(){
+  ITEMS=[];
+  document.querySelectorAll('.cust-item').forEach((el2,i)=>{
+    const name=el2.querySelector('.ci-name').value||`Hàng ${i+1}`;
+    const mat2=+el2.querySelector('.ci-mat').value||0;
+    const hrs=+el2.querySelector('.ci-hrs').value||0;
+    const oth=+el2.querySelector('.ci-oth').value||0;
+    const qty=+el2.querySelector('.ci-qty').value||1;
+    const labor=hrs*n('pLabor'),oh=labor*pct('pOH'),cost=mat2+labor+oth+oh;
+    const price=cost*(1+pct('pLN'));
+    ITEMS.push({name,spec:`Gia công ${hrs}h`,dvt:'Cái',qty,unitPrice:price,lineTotal:price*qty,d:{phoi:mat2,labor,ht:oth,oh,cost,th:hrs,m:0}});
+  });
+  renderPrice();
+}
+
+function addCustItem(){
+  const cont=el('custItems'),idx=cont.querySelectorAll('.cust-item').length;
+  const div=document.createElement('div');
+  div.className='cust-item bg-gray-50 rounded-lg p-3 mb-2';
+  div.innerHTML=`<div class="flex justify-between mb-1"><span class="text-xs font-bold text-gray-400">Dòng ${idx+1}</span><button onclick="this.closest('.cust-item').remove();calcCustom()" class="text-red-400 text-xs">✕</button></div>
+  <div class="grid grid-cols-2 gap-2">
+    <div class="col-span-2"><label class="lbl">Tên hàng</label><input class="inp ci-name" placeholder="Mô tả" oninput="calcCustom()"></div>
+    <div><label class="lbl">Giá vật tư</label><input type="number" class="inp ci-mat" value="0" oninput="calcCustom()"></div>
+    <div><label class="lbl">Giờ nhân công</label><input type="number" class="inp ci-hrs" value="4" step="0.5" oninput="calcCustom()"></div>
+    <div><label class="lbl">Chi phí khác</label><input type="number" class="inp ci-oth" value="0" oninput="calcCustom()"></div>
+    <div><label class="lbl">Số lượng</label><input type="number" class="inp ci-qty" value="1" oninput="calcCustom()"></div>
+  </div>`;
+  cont.appendChild(div);calcCustom();
+}
+
+// ── Render price breakdown ────────────────────────────────────────────────────
+function renderPrice(){
+  const vat=pct('pVAT');
+  SUBTOTAL=ITEMS.reduce((s,i)=>s+i.lineTotal,0);
+  VAT_AMT=SUBTOTAL*vat;TOTAL=SUBTOTAL+VAT_AMT;
+  let html='';
+  ITEMS.forEach((item,idx)=>{
+    const d=item.d;
+    html+=`<div class="mb-4">
+      <div class="text-xs font-bold text-blue-800 bg-blue-50 px-3 py-1 rounded-t-lg border-l-4 border-blue-500">${idx+1}. ${item.name} — ${item.spec}</div>
+      <div class="border border-blue-100 rounded-b-lg overflow-hidden">
+        <div class="row-r"><span class="text-gray-500">Phôi / Vật tư</span><span class="font-medium">${fmt(d.phoi)} đ</span></div>
+        <div class="row-r"><span class="text-gray-500">Nhân công (${d.th.toFixed(1)}h × ${fmt(n('pLabor'))} đ)</span><span class="font-medium">${fmt(d.labor)} đ</span></div>
+        ${d.ht?`<div class="row-r"><span class="text-gray-500">Nhiệt luyện / Chi phí khác</span><span class="font-medium">${fmt(d.ht)} đ</span></div>`:''}
+        <div class="row-r"><span class="text-gray-500">Overhead ${n('pOH')}%</span><span class="font-medium">${fmt(d.oh)} đ</span></div>
+        <div class="row-r bg-gray-50"><span class="font-semibold">Giá vốn</span><span class="font-semibold">${fmt(d.cost)} đ</span></div>
+        <div class="row-r bg-green-50"><span class="font-bold text-green-800">Đơn giá (LN ${n('pLN')}%) × SL ${item.qty}</span><span class="font-bold text-green-800">${fmt(item.unitPrice)} đ / ${item.dvt}</span></div>
+        <div class="flex justify-between px-3 py-2 bg-green-100"><span class="font-bold text-green-900">Thành tiền</span><span class="font-bold text-green-900 text-base">${fmt(item.lineTotal)} đ</span></div>
+      </div></div>`;
+  });
+  html+=`<div class="border-t-2 pt-2 mt-1">
+    <div class="row-r"><span class="font-semibold">Cộng chưa VAT</span><span class="font-semibold">${fmt(SUBTOTAL)} đ</span></div>
+    <div class="row-r"><span class="text-gray-500">VAT (${n('pVAT')}%)</span><span>${fmt(VAT_AMT)} đ</span></div>
+    <div class="flex justify-between py-2 px-3 rounded-lg mt-1" style="background:var(--dark)">
+      <span class="text-white font-bold">TỔNG CỘNG (đã VAT)</span>
+      <span class="font-bold text-lg" style="color:var(--gold)">${fmt(TOTAL)} đ</span>
+    </div></div>`;
+  el('priceResult').innerHTML=html;
+}
+
+function recalc(){const t=v('pType');if(t==='hub')calcHub();else if(t==='spa')calcSPA();else if(t==='timing')calcTiming();else calcCustom();}
+
+// ── Email ─────────────────────────────────────────────────────────────────────
+function sendEmail(mode){
+  const cust=v('qCust')||v('ctCompany')||v('ctName')||'Quý khách';
+  const qid=v('qId')||'DHP-BG';
+  const auth=v('qAuthor');
+
+  let subj,body='';
+  if(mode==='inquiry'){
+    const top=scored.filter(c=>c.ok)[0];
+    subj=`[Tư Vấn Khớp Nối] ${top?top.name:''} – ${cust}`;
+    body=`Kính gửi DHP Tech,\n\nTôi cần tư vấn chọn khớp nối:\n\n`;
+    body+=`Thiết bị: ${el('appType').selectedOptions[0]?.text||''}\n`;
+    body+=`Công suất: ${v('powerKw')} kW | Tốc độ: ${v('speedRpm')} RPM\n`;
+    body+=`Mô men thiết kế: ${v('torqueDesign')}\n`;
+    body+=`Trục d₁/d₂: Ø${v('shaftD1')}mm / Ø${v('shaftD2')}mm\n`;
+    body+=`Bù lệch: ${v('misAngular')}° góc / ${v('misParallel')}mm song song\n`;
+    if(top)body+=`\nGợi ý phân tích: ${top.name} (${top.en})\n`;
+    body+=`\nThông tin liên hệ:\n  ${v('ctName')} | ${v('ctCompany')} | ${v('ctPhone')} | ${v('ctEmail')}\n\nTrân trọng.`;
+  } else {
+    subj=`[Báo Giá] ${qid} – ${cust}`;
+    body=`Kính gửi ${cust},\n\nĐại Hồng Phát xin gửi báo giá ${qid}:\n\n${'─'.repeat(60)}\n`;
+    ITEMS.forEach((item,i)=>{
+      body+=`${i+1}. ${item.name} – ${item.spec}\n`;
+      body+=`   SL: ${item.qty} ${item.dvt} | Đơn giá: ${fmt(item.unitPrice)} VND | Thành tiền: ${fmt(item.lineTotal)} VND\n`;
+    });
+    body+=`${'─'.repeat(60)}\nCộng chưa VAT : ${fmt(SUBTOTAL)} VND\nVAT (${n('pVAT')}%)    : ${fmt(VAT_AMT)} VND\nTỔNG CỘNG     : ${fmt(TOTAL)} VND\n${'─'.repeat(60)}\n`;
+    if(v('qNote'))body+=`Ghi chú: ${v('qNote')}\n`;
+    body+=`\nĐiều khoản: Giá có hiệu lực 15 ngày | Giao hàng: 15-25 ngày | Thanh toán: 50% + 50%\n\nTrân trọng,\n${auth}\nĐại Hồng Phát | tech.manager@dhp-corp.com.vn`;
+  }
+
+  window.location.href=`mailto:tech.manager@dhp-corp.com.vn?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.onload=()=>{
+  document.getElementById('qDate').value=new Date().toISOString().split('T')[0];
+  updateKs();
+  switchPForm();
+};
+</script>
+</body>
+</html>
