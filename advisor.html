@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DHP – Tư Vấn Chọn Khớp Nối</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { --dhp-blue:#2F75B6; --dhp-dark:#1F3864; --dhp-gold:#F4B942; }
+  body { font-family:'Segoe UI',Arial,sans-serif; background:#f0f4f8; }
+  .inp  { width:100%; border:1px solid #d1d5db; border-radius:6px; padding:8px 12px; font-size:14px; background:#fefce8; }
+  .inp:focus { outline:none; box-shadow:0 0 0 2px #3b82f6; }
+  .inp-auto { width:100%; border:1px solid #bfdbfe; border-radius:6px; padding:8px 12px; font-size:14px; background:#eff6ff; color:#1d4ed8; font-weight:600; }
+  select.inp { background:#fefce8; cursor:pointer; }
+  .lbl { display:block; font-size:11px; font-weight:700; color:#6b7280; margin-bottom:4px; text-transform:uppercase; letter-spacing:.3px; }
+  .card { background:white; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.08); border:1px solid #e5e7eb; padding:20px; margin-bottom:16px; }
+  .step-btn { padding:10px 24px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer; transition:all .15s; }
+  .btn-primary { background:var(--dhp-blue); color:white; } .btn-primary:hover { opacity:.9; }
+  .btn-secondary { background:#e5e7eb; color:#374151; } .btn-secondary:hover { background:#d1d5db; }
+  .chip { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:600; }
+  .chip-green  { background:#dcfce7; color:#15803d; }
+  .chip-red    { background:#fee2e2; color:#b91c1c; }
+  .chip-blue   { background:#dbeafe; color:#1e40af; }
+  .chip-yellow { background:#fef9c3; color:#854d0e; }
+  .chip-gray   { background:#f3f4f6; color:#6b7280; }
+  .score-bar { height:8px; border-radius:4px; background:#e5e7eb; overflow:hidden; }
+  .score-fill { height:100%; border-radius:4px; transition:width .5s; }
+  .rec-card { border-radius:12px; border:2px solid #e5e7eb; overflow:hidden; margin-bottom:12px; transition:border-color .2s; }
+  .rec-card.rank-1 { border-color:var(--dhp-gold); }
+  .rec-card.rank-2 { border-color:var(--dhp-blue); }
+  .tab-btn { padding:8px 14px; font-size:13px; font-weight:600; border-bottom:2px solid transparent; cursor:pointer; color:#6b7280; transition:all .15s; }
+  .tab-btn.active { color:var(--dhp-blue); border-bottom-color:var(--dhp-blue); }
+  @media print { .no-print { display:none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ───────────────────────────────────────────────────────────────── -->
+<div class="no-print sticky top-0 z-20 shadow-lg" style="background:var(--dhp-dark)">
+  <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div>
+      <div class="text-white font-bold text-sm leading-tight">🔩 DHP – Tư Vấn Chọn Khớp Nối</div>
+      <div class="text-blue-300 text-xs">Coupling Advisor | daihongphat.asia</div>
+    </div>
+    <a href="quote.html" class="bg-yellow-500 hover:bg-yellow-400 text-white text-xs font-bold px-3 py-2 rounded-lg">💰 Báo Giá</a>
+  </div>
+</div>
+
+<!-- ── STEP INDICATOR ────────────────────────────────────────────────────────── -->
+<div class="no-print max-w-2xl mx-auto px-4 mt-5">
+  <div class="flex items-center gap-1">
+    <div class="step-indicator flex-1 text-center" id="si-1">
+      <div class="w-8 h-8 rounded-full mx-auto flex items-center justify-center text-xs font-bold transition-all" id="si-c-1" style="background:var(--dhp-blue);color:white">1</div>
+      <div class="text-xs mt-1 font-semibold text-gray-500" id="si-t-1">Ứng dụng</div>
+    </div>
+    <div class="flex-1 h-0.5 bg-gray-200" id="line-12"></div>
+    <div class="step-indicator flex-1 text-center" id="si-2">
+      <div class="w-8 h-8 rounded-full mx-auto flex items-center justify-center text-xs font-bold transition-all" id="si-c-2" style="background:#e5e7eb;color:#9ca3af">2</div>
+      <div class="text-xs mt-1 font-semibold text-gray-400" id="si-t-2">Thông số</div>
+    </div>
+    <div class="flex-1 h-0.5 bg-gray-200" id="line-23"></div>
+    <div class="step-indicator flex-1 text-center" id="si-3">
+      <div class="w-8 h-8 rounded-full mx-auto flex items-center justify-center text-xs font-bold transition-all" id="si-c-3" style="background:#e5e7eb;color:#9ca3af">3</div>
+      <div class="text-xs mt-1 font-semibold text-gray-400" id="si-t-3">Yêu cầu</div>
+    </div>
+    <div class="flex-1 h-0.5 bg-gray-200" id="line-34"></div>
+    <div class="step-indicator flex-1 text-center" id="si-4">
+      <div class="w-8 h-8 rounded-full mx-auto flex items-center justify-center text-xs font-bold transition-all" id="si-c-4" style="background:#e5e7eb;color:#9ca3af">4</div>
+      <div class="text-xs mt-1 font-semibold text-gray-400" id="si-t-4">Kết quả</div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-2xl mx-auto px-4 py-5">
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     STEP 1 – ỨNG DỤNG
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="step-1">
+  <div class="card">
+    <h2 class="font-bold text-base mb-1" style="color:var(--dhp-dark)">Bước 1 — Thiết bị & Ứng dụng</h2>
+    <p class="text-xs text-gray-500 mb-4">Cho chúng tôi biết bạn đang dùng khớp nối cho ứng dụng nào để tư vấn chính xác nhất.</p>
+
+    <div class="grid grid-cols-1 gap-3">
+      <div>
+        <label class="lbl">Loại thiết bị / máy móc</label>
+        <select id="app-type" class="inp">
+          <option value="">— Chọn loại thiết bị —</option>
+          <optgroup label="Bơm & Máy nén">
+            <option value="pump_centrifugal">Bơm ly tâm (Centrifugal Pump)</option>
+            <option value="pump_positive">Bơm định lượng / piston</option>
+            <option value="compressor_screw">Máy nén trục vít (Screw Compressor)</option>
+            <option value="compressor_reciprocating">Máy nén piston</option>
+          </optgroup>
+          <optgroup label="Quạt & Thông gió">
+            <option value="fan_centrifugal">Quạt ly tâm</option>
+            <option value="fan_axial">Quạt hướng trục</option>
+          </optgroup>
+          <optgroup label="Băng tải & Vận chuyển">
+            <option value="conveyor">Băng tải</option>
+            <option value="elevator">Gầu tải</option>
+            <option value="screw_conveyor">Vít tải</option>
+          </optgroup>
+          <optgroup label="Gia công kim loại">
+            <option value="lathe">Máy tiện / phay CNC</option>
+            <option value="press">Máy dập / ép</option>
+            <option value="rolling_mill">Máy cán thép</option>
+          </optgroup>
+          <optgroup label="Dệt & Sợi">
+            <option value="textile">Máy dệt / kéo sợi</option>
+            <option value="winder">Máy cuộn / tua</option>
+          </optgroup>
+          <optgroup label="Hóa chất & Thực phẩm">
+            <option value="agitator">Máy khuấy / trộn</option>
+            <option value="extruder">Máy đùn (Extruder)</option>
+            <option value="food">Thiết bị thực phẩm</option>
+          </optgroup>
+          <optgroup label="Khác">
+            <option value="generator">Máy phát điện</option>
+            <option value="test_bench">Băng thử / Dynamometer</option>
+            <option value="general">Ứng dụng chung</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div>
+        <label class="lbl">Mô tả thêm về ứng dụng (tùy chọn)</label>
+        <input id="app-desc" class="inp" placeholder="VD: Bơm nước biển tốc độ cao, môi trường ăn mòn...">
+      </div>
+
+      <div>
+        <label class="lbl">Loại dẫn động</label>
+        <select id="drive-type" class="inp">
+          <option value="motor_direct">Motor điện – kết nối trực tiếp</option>
+          <option value="motor_vfd">Motor điện – biến tần (VFD)</option>
+          <option value="diesel">Động cơ diesel / xăng</option>
+          <option value="hydraulic">Bơm / motor thủy lực</option>
+          <option value="turbine">Turbine hơi / khí</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="lbl">Chế độ làm việc</label>
+        <select id="duty-type" class="inp">
+          <option value="light">Tải nhẹ – khởi động êm, ít va đập</option>
+          <option value="medium" selected>Tải trung bình – làm việc liên tục</option>
+          <option value="heavy">Tải nặng – va đập, đảo chiều</option>
+          <option value="shock">Tải va đập mạnh – cú đấm, cán, dập</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end">
+    <button class="step-btn btn-primary" onclick="goStep(2)">Tiếp theo →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     STEP 2 – THÔNG SỐ KỸ THUẬT
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="step-2" class="hidden">
+  <div class="card">
+    <h2 class="font-bold text-base mb-1" style="color:var(--dhp-dark)">Bước 2 — Thông số kỹ thuật</h2>
+    <p class="text-xs text-gray-500 mb-4">Điền công suất & tốc độ — mô men xoắn sẽ tự tính. Hoặc nhập thẳng mô men xoắn nếu đã biết.</p>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="lbl">Công suất P (kW)</label>
+        <input id="power-kw" type="number" class="inp" placeholder="VD: 75" oninput="calcTorque()">
+      </div>
+      <div>
+        <label class="lbl">Tốc độ n (RPM)</label>
+        <input id="speed-rpm" type="number" class="inp" placeholder="VD: 1450" oninput="calcTorque()">
+      </div>
+      <div class="col-span-2">
+        <label class="lbl">Mô men xoắn danh định Tn (Nm) <span class="font-normal text-gray-400 lowercase">– tự tính từ P và n, hoặc nhập tay</span></label>
+        <input id="torque-nm" type="number" class="inp-auto" placeholder="= tự tính" oninput="manualTorque = true">
+      </div>
+      <div>
+        <label class="lbl">Đường kính trục A – d₁ (mm)</label>
+        <input id="shaft-d1" type="number" class="inp" placeholder="VD: 60">
+      </div>
+      <div>
+        <label class="lbl">Đường kính trục B – d₂ (mm)</label>
+        <input id="shaft-d2" type="number" class="inp" placeholder="VD: 60">
+      </div>
+      <div>
+        <label class="lbl">Chiều dài nối trục S (mm) <span class="text-gray-400 font-normal">tùy chọn</span></label>
+        <input id="shaft-gap" type="number" class="inp" placeholder="VD: 150">
+      </div>
+      <div>
+        <label class="lbl">Mô men thiết kế Td (Nm) <span class="text-gray-400 font-normal">tự tính</span></label>
+        <input id="torque-design" class="inp-auto" readonly placeholder="= Tn × Ks">
+      </div>
+    </div>
+
+    <div class="mt-3 p-3 bg-blue-50 rounded-lg text-xs text-blue-700">
+      <b>Hệ số tải trọng Ks</b> được tự động áp dụng theo loại thiết bị và chế độ làm việc đã chọn ở bước 1.
+      <span id="ks-display" class="font-bold ml-2"></span>
+    </div>
+  </div>
+
+  <div class="flex justify-between">
+    <button class="step-btn btn-secondary" onclick="goStep(1)">← Quay lại</button>
+    <button class="step-btn btn-primary" onclick="goStep(3)">Tiếp theo →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     STEP 3 – YÊU CẦU VẬN HÀNH
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="step-3" class="hidden">
+  <div class="card">
+    <h2 class="font-bold text-base mb-1" style="color:var(--dhp-dark)">Bước 3 — Yêu cầu vận hành</h2>
+    <p class="text-xs text-gray-500 mb-4">Điều kiện lắp đặt và các yêu cầu đặc biệt giúp xác định đúng loại khớp nối.</p>
+
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <div>
+        <label class="lbl">Bù lệch góc tối đa (°)</label>
+        <select id="mis-angular" class="inp">
+          <option value="0.2">≤ 0.2° – rất chính xác</option>
+          <option value="0.5" selected>≤ 0.5° – tiêu chuẩn</option>
+          <option value="1.5">≤ 1.5° – thông thường</option>
+          <option value="3">≤ 3° – linh hoạt</option>
+          <option value="10">≤ 10° – lớn (các đăng)</option>
+          <option value="30">≤ 30° – rất lớn (cardan)</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Bù lệch song song tối đa (mm)</label>
+        <select id="mis-parallel" class="inp">
+          <option value="0.05">≤ 0.05mm – micro</option>
+          <option value="0.3" selected>≤ 0.3mm – tiêu chuẩn</option>
+          <option value="1">≤ 1mm – thông thường</option>
+          <option value="3">≤ 3mm – linh hoạt</option>
+          <option value="10">≤ 10mm – rất linh hoạt</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Nhiệt độ vận hành (°C)</label>
+        <select id="temp" class="inp">
+          <option value="normal">-20 → +80°C (thông thường)</option>
+          <option value="hot">+80 → +200°C (nhiệt độ cao)</option>
+          <option value="cold">-40 → -20°C (lạnh sâu)</option>
+          <option value="extreme">Ngoài dải trên</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Môi trường lắp đặt</label>
+        <select id="environment" class="inp">
+          <option value="clean">Sạch – trong nhà, ít bụi</option>
+          <option value="dusty">Bụi bẩn – ngoài trời, xưởng</option>
+          <option value="corrosive">Ăn mòn – hóa chất, biển mặn</option>
+          <option value="food">Thực phẩm / dược phẩm</option>
+          <option value="explosive">Nguy cơ nổ – Ex Zone</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="lbl">Yêu cầu đặc biệt (chọn tất cả phù hợp)</label>
+      <div class="grid grid-cols-2 gap-2 mt-1">
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-blue-50">
+          <input type="checkbox" id="req-nodamp" class="w-4 h-4" value="nodamp">
+          <span class="text-xs">❌ Không giảm chấn (zero backlash)</span>
+        </label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-blue-50">
+          <input type="checkbox" id="req-damp" class="w-4 h-4" value="damp">
+          <span class="text-xs">🛡 Cần giảm chấn / hấp thụ dao động</span>
+        </label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-blue-50">
+          <input type="checkbox" id="req-iso" class="w-4 h-4" value="iso">
+          <span class="text-xs">⚡ Cách điện (điện hóa)</span>
+        </label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-blue-50">
+          <input type="checkbox" id="req-fail" class="w-4 h-4" value="fail">
+          <span class="text-xs">🔒 Failsafe (an toàn khi hỏng spider)</span>
+        </label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-blue-50">
+          <input type="checkbox" id="req-nolube" class="w-4 h-4" value="nolube">
+          <span class="text-xs">🚿 Không bôi trơn</span>
+        </label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-blue-50">
+          <input type="checkbox" id="req-compact" class="w-4 h-4" value="compact">
+          <span class="text-xs">📦 Không gian lắp đặt hạn chế</span>
+        </label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-blue-50">
+          <input type="checkbox" id="req-highspeed" class="w-4 h-4" value="highspeed">
+          <span class="text-xs">⚡ Tốc độ cao (&gt;3000 RPM)</span>
+        </label>
+        <label class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-blue-50">
+          <input type="checkbox" id="req-reversing" class="w-4 h-4" value="reversing">
+          <span class="text-xs">🔄 Đảo chiều thường xuyên</span>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <label class="lbl">Thông tin liên hệ để nhận tư vấn chi tiết</label>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="contact-name"  class="inp" placeholder="Họ và tên">
+        <input id="contact-phone" class="inp" placeholder="Số điện thoại">
+        <input id="contact-company" class="inp" placeholder="Công ty">
+        <input id="contact-email" class="inp" placeholder="Email của bạn" type="email">
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-between">
+    <button class="step-btn btn-secondary" onclick="goStep(2)">← Quay lại</button>
+    <button class="step-btn btn-primary" onclick="analyze()">🔍 Phân Tích & Tư Vấn</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     STEP 4 – KẾT QUẢ TƯ VẤN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="step-4" class="hidden">
+  <!-- Summary bar -->
+  <div class="card mb-4" id="summary-bar"></div>
+
+  <!-- Tab navigation -->
+  <div class="flex gap-0 border-b border-gray-200 mb-4 no-print">
+    <button class="tab-btn active" onclick="switchTab('rec')" id="tab-rec">📋 Gợi ý khớp nối</button>
+    <button class="tab-btn" onclick="switchTab('compare')" id="tab-compare">📊 So sánh</button>
+    <button class="tab-btn" onclick="switchTab('guide')" id="tab-guide">📖 Hướng dẫn</button>
+  </div>
+
+  <!-- Tab: Recommendations -->
+  <div id="tab-rec-content">
+    <div id="recommendations"></div>
+  </div>
+
+  <!-- Tab: Comparison table -->
+  <div id="tab-compare-content" class="hidden">
+    <div class="card overflow-x-auto">
+      <table class="w-full text-xs" id="compare-table">
+        <thead>
+          <tr style="background:var(--dhp-dark);color:white;">
+            <th class="px-3 py-2 text-left">Tiêu chí</th>
+            <th class="px-3 py-2 text-center" id="th-1"></th>
+            <th class="px-3 py-2 text-center" id="th-2"></th>
+            <th class="px-3 py-2 text-center" id="th-3"></th>
+          </tr>
+        </thead>
+        <tbody id="compare-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tab: Guide -->
+  <div id="tab-guide-content" class="hidden">
+    <div class="card">
+      <h3 class="font-bold text-sm mb-3" style="color:var(--dhp-dark)">📖 Hướng dẫn chọn khớp nối đúng</h3>
+      <div class="space-y-3 text-sm text-gray-700">
+        <div class="p-3 bg-blue-50 rounded-lg">
+          <div class="font-bold text-blue-800 mb-1">1. Xác định mô men xoắn thiết kế</div>
+          <div class="text-xs">Td = Tn × Ks, trong đó Ks là hệ số tải trọng (1.25–3.0 tùy ứng dụng). Khớp nối phải có TKN ≥ Td.</div>
+        </div>
+        <div class="p-3 bg-green-50 rounded-lg">
+          <div class="font-bold text-green-800 mb-1">2. Kiểm tra tốc độ tối đa</div>
+          <div class="text-xs">Tốc độ vận hành không được vượt quá 80% tốc độ tới hạn của khớp nối để tránh cộng hưởng.</div>
+        </div>
+        <div class="p-3 bg-yellow-50 rounded-lg">
+          <div class="font-bold text-yellow-800 mb-1">3. Bù lệch thực tế</div>
+          <div class="text-xs">Bù lệch góc và song song xảy ra cùng lúc → cần khớp nối đáp ứng cả hai. Lắp đặt càng chính xác → tuổi thọ càng cao.</div>
+        </div>
+        <div class="p-3 bg-red-50 rounded-lg">
+          <div class="font-bold text-red-800 mb-1">4. Kích thước trục và khớp nối</div>
+          <div class="text-xs">d₁ và d₂ phải nằm trong dải bore min–max của model khớp nối. Với d₁ ≠ d₂, cần model có hai đầu bore khác nhau hoặc dùng reducer bushing.</div>
+        </div>
+        <div class="p-3 bg-purple-50 rounded-lg">
+          <div class="font-bold text-purple-800 mb-1">5. Môi trường và bảo trì</div>
+          <div class="text-xs">Môi trường ăn mòn → inox hoặc phủ bảo vệ. Khớp nối đĩa và màng không cần bôi trơn → phù hợp chỗ khó tiếp cận.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email + Back buttons -->
+  <div class="flex gap-2 mt-4 no-print">
+    <button class="step-btn btn-secondary flex-1" onclick="goStep(3)">← Chỉnh yêu cầu</button>
+    <button class="step-btn btn-primary flex-1" onclick="sendInquiry()" style="background:#16a34a">📧 Gửi yêu cầu tư vấn</button>
+  </div>
+  <div class="mt-2 no-print">
+    <button onclick="goStep(1)" class="w-full text-center text-xs text-gray-400 hover:text-gray-600 py-1">🔁 Bắt đầu lại với yêu cầu mới</button>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<!-- ── COUPLING DATABASE ──────────────────────────────────────────────────────── -->
+<script>
+// ── Coupling type database ────────────────────────────────────────────────────
+const COUPLINGS = {
+  disc: {
+    id: 'disc',
+    name: 'Khớp nối đĩa',
+    en: 'Disc Coupling / Flexible Disc',
+    icon: '⚙️',
+    color: '#2F75B6',
+    brand: 'CK368 · Voith · R+W · Renold · Jakob',
+    torqueMin: 10, torqueMax: 500000,
+    speedMax: 12000,
+    angularMax: 1.5, parallelMax: 0.5,
+    needsLube: false,
+    dampening: false,
+    zeroBL: true,
+    failSafe: false,
+    compact: true,
+    highspeedOK: true,
+    reversingOK: true,
+    corrosionOK: true,
+    foodOK: false,
+    priceRange: '2,000,000 – 50,000,000 VND/SET',
+    torqueRange: '10 – 500,000 Nm',
+    speedRange: 'đến 12,000 RPM',
+    bestFor: ['Bơm ly tâm', 'Máy nén', 'Turbine', 'Test bench', 'Máy CNC'],
+    pros: ['Không cần bôi trơn', 'Zero backlash – độ chính xác cao', 'Tuổi thọ rất cao', 'Tốc độ cao', 'Làm việc ở nhiệt độ cao', 'Bảo trì thấp'],
+    cons: ['Không bù lệch lớn (chỉ ≤1.5°)', 'Chi phí cao hơn khớp thông thường', 'Cần lắp đặt chính xác'],
+    notes: 'Phù hợp nhất cho ứng dụng đòi hỏi độ chính xác, tốc độ cao và không gian hạn chế. DHP gia công Hub theo đúng bản vẽ khách hàng.',
+    models: [
+      { model: 'CK368-DSC-N090', bore: '40–90mm', torque: '4,600 Nm', speed: '5,000 RPM' },
+      { model: 'CK368-DSC-N160', bore: '60–160mm', torque: '18,000 Nm', speed: '3,600 RPM' },
+      { model: 'CK368-DSC-N280', bore: '80–280mm', torque: '75,000 Nm', speed: '2,400 RPM' },
+    ],
+    ks: { light:1.25, medium:1.5, heavy:2.0, shock:2.5 }
+  },
+  jaw: {
+    id: 'jaw',
+    name: 'Khớp nối đàn hồi (Jaw)',
+    en: 'Jaw / Claw Coupling',
+    icon: '🔧',
+    color: '#16a34a',
+    brand: 'KTR ROTEX · Lovejoy · Fenner · TB Wood\'s',
+    torqueMin: 5, torqueMax: 30000,
+    speedMax: 5000,
+    angularMax: 2, parallelMax: 1,
+    needsLube: false,
+    dampening: true,
+    zeroBL: false,
+    failSafe: true,
+    compact: false,
+    highspeedOK: false,
+    reversingOK: true,
+    corrosionOK: true,
+    foodOK: true,
+    priceRange: '500,000 – 5,000,000 VND/SET',
+    torqueRange: '5 – 30,000 Nm',
+    speedRange: 'đến 5,000 RPM',
+    bestFor: ['Băng tải', 'Quạt', 'Bơm chung', 'Máy khuấy', 'Thiết bị thực phẩm'],
+    pros: ['Giảm chấn – hấp thụ dao động', 'Failsafe (spider bị hỏng không rời ra)', 'Giá thành thấp', 'Lắp đặt dễ', 'Bù lệch tốt'],
+    cons: ['Có backlash', 'Spider (cao su) cần thay định kỳ', 'Không phù hợp tốc độ rất cao', 'Ít chính xác hơn disc/bellows'],
+    notes: 'Lựa chọn phổ biến và kinh tế nhất cho ứng dụng công nghiệp chung. Spider thay thế dễ dàng, sẵn hàng trong nước.',
+    models: [
+      { model: 'KTR ROTEX 19', bore: 'đến 24mm', torque: '28 Nm', speed: '8,500 RPM' },
+      { model: 'KTR ROTEX 42', bore: 'đến 45mm', torque: '200 Nm', speed: '5,700 RPM' },
+      { model: 'KTR ROTEX 90', bore: 'đến 80mm', torque: '1,400 Nm', speed: '3,400 RPM' },
+      { model: 'KTR ROTEX 160', bore: 'đến 130mm', torque: '8,000 Nm', speed: '2,100 RPM' },
+    ],
+    ks: { light:1.0, medium:1.25, heavy:1.75, shock:2.0 }
+  },
+  gear: {
+    id: 'gear',
+    name: 'Khớp nối răng',
+    en: 'Gear Coupling',
+    icon: '⚙',
+    color: '#7c3aed',
+    brand: 'Rexnord · Falk · Lovejoy · CK368',
+    torqueMin: 1000, torqueMax: 5000000,
+    speedMax: 4000,
+    angularMax: 3, parallelMax: 3,
+    needsLube: true,
+    dampening: false,
+    zeroBL: false,
+    failSafe: false,
+    compact: false,
+    highspeedOK: false,
+    reversingOK: true,
+    corrosionOK: false,
+    foodOK: false,
+    priceRange: '5,000,000 – 200,000,000 VND/SET',
+    torqueRange: '1,000 – 5,000,000 Nm',
+    speedRange: 'đến 4,000 RPM',
+    bestFor: ['Rolling mill', 'Cán thép', 'Máy đùn nặng', 'Tàu thủy', 'Khai thác mỏ'],
+    pros: ['Mô men xoắn rất lớn', 'Bù lệch tốt hơn disc', 'Bền – tải nặng liên tục'],
+    cons: ['Cần bôi trơn – bảo trì định kỳ', 'Có backlash', 'Không phù hợp tốc độ cao', 'Cồng kềnh'],
+    notes: 'Tiêu chuẩn công nghiệp nặng. Yêu cầu bảo trì bôi trơn nghiêm túc. Phổ biến trong luyện kim, xi măng, khai khoáng.',
+    models: [
+      { model: 'GC-2060', bore: 'đến 95mm',  torque: '10,000 Nm',   speed: '3,000 RPM' },
+      { model: 'GC-2090', bore: 'đến 160mm', torque: '50,000 Nm',   speed: '2,000 RPM' },
+      { model: 'GC-2120', bore: 'đến 240mm', torque: '200,000 Nm',  speed: '1,500 RPM' },
+    ],
+    ks: { light:1.25, medium:1.5, heavy:2.0, shock:2.5 }
+  },
+  cardan: {
+    id: 'cardan',
+    name: 'Khớp nối các đăng (Cardan)',
+    en: 'Universal Joint / Cardan Shaft',
+    icon: '🔩',
+    color: '#d97706',
+    brand: 'GWN · Voith · Walterscheid · CK368',
+    torqueMin: 100, torqueMax: 2000000,
+    speedMax: 2000,
+    angularMax: 30, parallelMax: 50,
+    needsLube: true,
+    dampening: false,
+    zeroBL: false,
+    failSafe: false,
+    compact: false,
+    highspeedOK: false,
+    reversingOK: true,
+    corrosionOK: false,
+    foodOK: false,
+    priceRange: '3,000,000 – 150,000,000 VND/SET',
+    torqueRange: '100 – 2,000,000 Nm',
+    speedRange: 'đến 2,000 RPM (thông thường)',
+    bestFor: ['Cán thép', 'Máy dập', 'Máy khuấy góc', 'Nông nghiệp', 'Xe tải công nghiệp'],
+    pros: ['Bù lệch góc rất lớn (đến 30°+)', 'Truyền mô men qua khoảng cách dài', 'Bù lệch dọc trục (telescopic)'],
+    cons: ['Không đồng tốc khi góc lớn (cần double cardan)', 'Cần bôi trơn thường xuyên', 'Rung ở góc lớn + tốc độ cao'],
+    notes: 'Khi cần bù lệch góc lớn hoặc trục không thể thẳng hàng. DHP phân phối GWN và có thể gia công trục cardan theo yêu cầu.',
+    models: [
+      { model: 'GWN-25x50',  bore: 'đến 25mm',  torque: '280 Nm',    speed: '3,000 RPM' },
+      { model: 'GWN-55x120', bore: 'đến 55mm',  torque: '2,000 Nm',  speed: '2,000 RPM' },
+      { model: 'GWN-100x250',bore: 'đến 100mm', torque: '15,000 Nm', speed: '1,200 RPM' },
+    ],
+    ks: { light:1.5, medium:2.0, heavy:2.5, shock:3.0 }
+  },
+  membrane: {
+    id: 'membrane',
+    name: 'Khớp nối màng (Membrane)',
+    en: 'Membrane / Diaphragm Coupling',
+    icon: '🌀',
+    color: '#0891b2',
+    brand: 'Rexnord Thomas · R+W · Hadeflex · Vulkan',
+    torqueMin: 50, torqueMax: 800000,
+    speedMax: 15000,
+    angularMax: 0.5, parallelMax: 0.2,
+    needsLube: false,
+    dampening: false,
+    zeroBL: true,
+    failSafe: false,
+    compact: true,
+    highspeedOK: true,
+    reversingOK: true,
+    corrosionOK: true,
+    foodOK: false,
+    priceRange: '5,000,000 – 100,000,000 VND/SET',
+    torqueRange: '50 – 800,000 Nm',
+    speedRange: 'đến 15,000 RPM',
+    bestFor: ['Turbine', 'Máy nén cao tốc', 'Máy phát', 'Test bench chính xác'],
+    pros: ['Zero backlash – cực kỳ chính xác', 'Tốc độ rất cao', 'Không bôi trơn', 'Tuổi thọ cao', 'Thích hợp nhiệt độ cao'],
+    cons: ['Không bù lệch lớn', 'Chi phí cao nhất trong các loại', 'Cần lắp đặt rất chính xác'],
+    notes: 'Cho ứng dụng đòi hỏi độ chính xác tối đa và tốc độ cao. Thường dùng trong turbine, máy nén công nghiệp lớn.',
+    models: [
+      { model: 'Rexnord 50RA', bore: 'đến 75mm',  torque: '560 Nm',    speed: '12,000 RPM' },
+      { model: 'Rexnord 71RA', bore: 'đến 110mm', torque: '2,000 Nm',  speed: '9,000 RPM' },
+      { model: 'Rexnord 100RA',bore: 'đến 160mm', torque: '9,000 Nm',  speed: '6,000 RPM' },
+    ],
+    ks: { light:1.25, medium:1.5, heavy:1.75, shock:2.0 }
+  },
+  rigid: {
+    id: 'rigid',
+    name: 'Khớp nối cứng (Flange / Clamp)',
+    en: 'Rigid Coupling',
+    icon: '🔒',
+    color: '#6b7280',
+    brand: 'Tách đôi / Flange coupling',
+    torqueMin: 50, torqueMax: 10000000,
+    speedMax: 3600,
+    angularMax: 0, parallelMax: 0,
+    needsLube: false,
+    dampening: false,
+    zeroBL: true,
+    failSafe: false,
+    compact: true,
+    highspeedOK: false,
+    reversingOK: true,
+    corrosionOK: true,
+    foodOK: true,
+    priceRange: '200,000 – 5,000,000 VND/SET',
+    torqueRange: '50 – 10,000,000 Nm',
+    speedRange: 'đến 3,600 RPM',
+    bestFor: ['Trục được đỡ đoạn giữa (intermediate bearing)', 'Kết nối trục dài'],
+    pros: ['Đơn giản nhất – giá thấp nhất', 'Không bù lệch → không tạo thêm lực', 'Zero backlash'],
+    cons: ['KHÔNG bù lệch gì cả – 2 trục phải thẳng tuyệt đối', 'Không hấp thụ rung', 'Yêu cầu lắp rất chính xác'],
+    notes: 'CHỈ dùng khi 2 trục cùng một ổ đỡ hoặc được canh thẳng hoàn toàn. Nếu có lệch → hỏng ổ bi nhanh.',
+    models: [
+      { model: 'Flange FC-60',  bore: 'đến 60mm',  torque: '1,000 Nm',   speed: '3,000 RPM' },
+      { model: 'Flange FC-100', bore: 'đến 100mm', torque: '5,000 Nm',   speed: '2,400 RPM' },
+      { model: 'Flange FC-180', bore: 'đến 180mm', torque: '30,000 Nm',  speed: '1,800 RPM' },
+    ],
+    ks: { light:1.0, medium:1.25, heavy:1.5, shock:1.75 }
+  }
+};
+
+const KS_MAP = {
+  pump_centrifugal: { light:1.25, medium:1.5, heavy:1.75, shock:2.0 },
+  pump_positive:    { light:1.5,  medium:1.75, heavy:2.0,  shock:2.5 },
+  compressor_screw: { light:1.5,  medium:1.75, heavy:2.0,  shock:2.5 },
+  compressor_reciprocating: { light:2.0, medium:2.5, heavy:3.0, shock:3.5 },
+  fan_centrifugal:  { light:1.25, medium:1.5,  heavy:1.75, shock:2.0 },
+  fan_axial:        { light:1.25, medium:1.5,  heavy:1.75, shock:2.0 },
+  conveyor:         { light:1.5,  medium:1.75, heavy:2.0,  shock:2.5 },
+  elevator:         { light:1.75, medium:2.0,  heavy:2.5,  shock:3.0 },
+  screw_conveyor:   { light:1.5,  medium:1.75, heavy:2.0,  shock:2.5 },
+  lathe:            { light:1.25, medium:1.5,  heavy:1.75, shock:2.0 },
+  press:            { light:2.0,  medium:2.5,  heavy:3.0,  shock:3.5 },
+  rolling_mill:     { light:2.0,  medium:2.5,  heavy:3.0,  shock:3.5 },
+  textile:          { light:1.25, medium:1.5,  heavy:1.75, shock:2.0 },
+  winder:           { light:1.25, medium:1.5,  heavy:1.75, shock:2.0 },
+  agitator:         { light:1.5,  medium:1.75, heavy:2.25, shock:2.75 },
+  extruder:         { light:1.75, medium:2.0,  heavy:2.5,  shock:3.0 },
+  food:             { light:1.25, medium:1.5,  heavy:1.75, shock:2.0 },
+  generator:        { light:1.5,  medium:1.75, heavy:2.0,  shock:2.5 },
+  test_bench:       { light:1.25, medium:1.5,  heavy:1.75, shock:2.0 },
+  general:          { light:1.25, medium:1.5,  heavy:1.75, shock:2.25 },
+};
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let manualTorque = false;
+let scored = [];
+
+// ── Step navigation ───────────────────────────────────────────────────────────
+function goStep(n) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById(`step-${i}`).classList.toggle('hidden', i !== n);
+    const c = document.getElementById(`si-c-${i}`);
+    const t = document.getElementById(`si-t-${i}`);
+    if (i < n) {
+      c.style.background = '#16a34a'; c.style.color = 'white'; c.textContent = '✓';
+      t.style.color = '#15803d';
+    } else if (i === n) {
+      c.style.background = 'var(--dhp-blue)'; c.style.color = 'white'; c.textContent = i;
+      t.style.color = 'var(--dhp-blue)';
+    } else {
+      c.style.background = '#e5e7eb'; c.style.color = '#9ca3af'; c.textContent = i;
+      t.style.color = '#9ca3af';
+    }
+  });
+  if (n === 2) updateKs();
+}
+
+// ── Torque calculation ────────────────────────────────────────────────────────
+function calcTorque() {
+  manualTorque = false;
+  const P = +document.getElementById('power-kw').value;
+  const n = +document.getElementById('speed-rpm').value;
+  if (P > 0 && n > 0) {
+    const Tn = (P * 9550) / n;
+    document.getElementById('torque-nm').value = Math.round(Tn);
+    updateDesignTorque(Tn);
+  }
+}
+
+function updateKs() {
+  const appType = document.getElementById('app-type').value || 'general';
+  const duty    = document.getElementById('duty-type').value;
+  const ksMap   = KS_MAP[appType] || KS_MAP['general'];
+  const Ks      = ksMap[duty] || 1.5;
+  document.getElementById('ks-display').textContent = `Ks = ${Ks}`;
+  const Tn = +document.getElementById('torque-nm').value || 0;
+  if (Tn > 0) updateDesignTorque(Tn);
+}
+
+function updateDesignTorque(Tn) {
+  const appType = document.getElementById('app-type').value || 'general';
+  const duty    = document.getElementById('duty-type').value;
+  const ksMap   = KS_MAP[appType] || KS_MAP['general'];
+  const Ks      = ksMap[duty] || 1.5;
+  const Td      = Math.round(Tn * Ks);
+  document.getElementById('torque-design').value = Td + ' Nm  (Tn × ' + Ks + ')';
+}
+
+// ── Scoring algorithm ─────────────────────────────────────────────────────────
+function scoreAll(params) {
+  const results = [];
+  Object.values(COUPLINGS).forEach(c => {
+    let score = 0; let ok = true; const reasons = []; const warnings = [];
+
+    // Hard constraints
+    const Td = params.torqueDesign;
+    if (Td > c.torqueMax) { ok = false; warnings.push(`Mô men vượt quá giới hạn (max ${c.torqueMax} Nm)`); }
+    if (params.speed > c.speedMax) { ok = false; warnings.push(`Tốc độ vượt quá giới hạn (max ${c.speedMax} RPM)`); }
+    if (params.angular > c.angularMax && c.angularMax > 0) {
+      ok = false; warnings.push(`Bù lệch góc yêu cầu ${params.angular}° vượt quá giới hạn ${c.angularMax}°`);
+    }
+    if (params.parallel > c.parallelMax) {
+      if (c.angularMax === 0) { ok = false; warnings.push('Khớp cứng không bù lệch – chỉ dùng khi 2 trục thẳng hoàn toàn'); }
+    }
+
+    if (!ok) { results.push({ ...c, score: -1, ok: false, reasons, warnings }); return; }
+
+    // Scoring positive factors
+    if (Td >= c.torqueMin && Td <= c.torqueMax * 0.8) { score += 30; reasons.push('Mô men trong dải tối ưu'); }
+    if (params.speed <= c.speedMax * 0.8) { score += 15; }
+    if (params.needDamp && c.dampening) { score += 25; reasons.push('Có giảm chấn – phù hợp yêu cầu'); }
+    if (params.needZeroBL && c.zeroBL) { score += 25; reasons.push('Zero backlash – chính xác cao'); }
+    if (params.needNoLube && !c.needsLube) { score += 20; reasons.push('Không cần bôi trơn'); }
+    if (params.needHighSpeed && c.highspeedOK) { score += 20; reasons.push('Phù hợp tốc độ cao'); }
+    if (params.needFailSafe && c.failSafe) { score += 15; reasons.push('Failsafe – an toàn khi spider hỏng'); }
+    if (params.needCompact && c.compact) { score += 10; reasons.push('Kết cấu gọn nhẹ'); }
+    if (params.reversing && c.reversingOK) { score += 10; }
+    if (params.environment === 'food' && c.foodOK) { score += 20; reasons.push('Phù hợp môi trường thực phẩm'); }
+    if (params.environment === 'corrosive' && c.corrosionOK) { score += 15; }
+    if (params.needLube && !c.needsLube) score += 5; // free bonus
+
+    // App-specific scoring
+    const appBest = c.bestFor.some(a => params.appDesc.toLowerCase().includes(a.toLowerCase()));
+    if (appBest) { score += 20; reasons.push(`Được khuyến nghị cho ${params.appType}`); }
+
+    // Deductions
+    if (c.needsLube && params.needNoLube) { score -= 20; warnings.push('Yêu cầu bôi trơn – bất tiện cho yêu cầu của bạn'); }
+    if (!c.dampening && params.needDamp) { score -= 15; warnings.push('Không có khả năng giảm chấn'); }
+    if (params.environment === 'food' && !c.foodOK) { score -= 20; warnings.push('Không phù hợp môi trường thực phẩm'); }
+
+    results.push({ ...c, score, ok: true, reasons, warnings });
+  });
+
+  return results.filter(r => r.ok).sort((a,b) => b.score - a.score)
+    .concat(results.filter(r => !r.ok).sort((a,b) => b.score - a.score));
+}
+
+// ── Main analysis ─────────────────────────────────────────────────────────────
+function analyze() {
+  const appType  = document.getElementById('app-type').value;
+  const speed    = +document.getElementById('speed-rpm').value || 1450;
+  const Tn       = +document.getElementById('torque-nm').value || 100;
+  const duty     = document.getElementById('duty-type').value;
+  const ksMap    = KS_MAP[appType] || KS_MAP['general'];
+  const Ks       = ksMap[duty] || 1.5;
+  const Td       = Tn * Ks;
+  const angular  = +document.getElementById('mis-angular').value;
+  const parallel = +document.getElementById('mis-parallel').value;
+  const env      = document.getElementById('environment').value;
+
+  const params = {
+    appType, speed, torqueNominal: Tn, torqueDesign: Td, Ks, angular, parallel, env,
+    appDesc: document.getElementById('app-type').selectedOptions[0]?.text || '',
+    environment: env,
+    needDamp:      document.getElementById('req-damp').checked,
+    needZeroBL:    document.getElementById('req-nodamp').checked,
+    needNoLube:    document.getElementById('req-nolube').checked,
+    needHighSpeed: document.getElementById('req-highspeed').checked,
+    needFailSafe:  document.getElementById('req-fail').checked,
+    needCompact:   document.getElementById('req-compact').checked,
+    needLube:      false,
+    reversing:     document.getElementById('req-reversing').checked,
+  };
+
+  scored = scoreAll(params);
+  renderResults(params);
+  goStep(4);
+}
+
+// ── Render results ────────────────────────────────────────────────────────────
+function renderResults(params) {
+  const d1 = document.getElementById('shaft-d1').value;
+  const d2 = document.getElementById('shaft-d2').value;
+
+  // Summary bar
+  document.getElementById('summary-bar').innerHTML = `
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+      <div class="bg-blue-50 rounded-lg p-2">
+        <div class="text-xs text-gray-500">Mô men thiết kế</div>
+        <div class="font-bold text-blue-700">${Math.round(params.torqueDesign).toLocaleString('vi-VN')} Nm</div>
+        <div class="text-xs text-gray-400">Ks = ${params.Ks}</div>
+      </div>
+      <div class="bg-green-50 rounded-lg p-2">
+        <div class="text-xs text-gray-500">Tốc độ</div>
+        <div class="font-bold text-green-700">${params.speed.toLocaleString('vi-VN')} RPM</div>
+      </div>
+      <div class="bg-yellow-50 rounded-lg p-2">
+        <div class="text-xs text-gray-500">Bù lệch góc / song song</div>
+        <div class="font-bold text-yellow-700">${params.angular}° / ${params.parallel}mm</div>
+      </div>
+      <div class="bg-purple-50 rounded-lg p-2">
+        <div class="text-xs text-gray-500">Trục d₁ / d₂</div>
+        <div class="font-bold text-purple-700">${d1||'?'}mm / ${d2||'?'}mm</div>
+      </div>
+    </div>`;
+
+  // Recommendations
+  const container = document.getElementById('recommendations');
+  let html = '';
+  const visibleScored = scored.slice(0, 6);
+
+  visibleScored.forEach((c, idx) => {
+    const rank      = idx + 1;
+    const rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : '';
+    const maxScore  = Math.max(...scored.filter(x=>x.ok).map(x=>x.score), 1);
+    const barPct    = c.ok ? Math.max(5, (c.score / maxScore) * 100) : 5;
+    const barColor  = !c.ok ? '#ef4444' : rank===1 ? '#F4B942' : rank===2 ? '#2F75B6' : '#6b7280';
+    const badge     = rank===1 ? '🥇 Phù hợp nhất' : rank===2 ? '🥈 Lựa chọn tốt' : rank===3 ? '🥉 Có thể dùng' : c.ok ? 'Có thể xem xét' : '⛔ Không phù hợp';
+
+    html += `<div class="rec-card ${rankClass} mb-4">
+      <div class="px-4 py-3 flex items-center justify-between" style="background:${c.ok ? c.color+'15' : '#fef2f2'}">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">${c.icon}</span>
+          <div>
+            <div class="font-bold text-sm" style="color:${c.ok ? c.color : '#dc2626'}">${c.name}</div>
+            <div class="text-xs text-gray-500">${c.en}</div>
+          </div>
+        </div>
+        <span class="chip" style="background:${c.ok?c.color:'#fca5a5'};color:white;font-size:10px">${badge}</span>
+      </div>
+      <div class="px-4 pb-4 pt-3">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="score-bar flex-1"><div class="score-fill" style="width:${barPct}%;background:${barColor}"></div></div>
+          <span class="text-xs font-bold" style="color:${barColor}">${c.ok ? Math.round(c.score) : 'N/A'}</span>
+        </div>
+
+        ${c.reasons.length ? `<div class="mb-2 flex flex-wrap gap-1">${c.reasons.map(r=>`<span class="chip chip-green">✓ ${r}</span>`).join('')}</div>` : ''}
+        ${c.warnings.length ? `<div class="mb-2 flex flex-wrap gap-1">${c.warnings.map(w=>`<span class="chip chip-red">⚠ ${w}</span>`).join('')}</div>` : ''}
+
+        ${c.ok ? `
+        <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-600 mt-2 mb-3">
+          <div><b>Thương hiệu:</b> ${c.brand}</div>
+          <div><b>Dải mô men:</b> ${c.torqueRange}</div>
+          <div><b>Tốc độ max:</b> ${c.speedRange}</div>
+          <div><b>Giá tham khảo:</b> ${c.priceRange}</div>
+        </div>
+        <div class="text-xs text-gray-500 italic mb-3">${c.notes}</div>
+        <details class="text-xs">
+          <summary class="cursor-pointer text-blue-600 font-semibold hover:underline">Xem model tham khảo & ưu/nhược điểm</summary>
+          <div class="mt-2 space-y-2">
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-xs mt-1">
+                <thead><tr style="background:#f3f4f6"><th class="border px-2 py-1 text-left">Model</th><th class="border px-2 py-1">Bore</th><th class="border px-2 py-1">Torque</th><th class="border px-2 py-1">Speed</th></tr></thead>
+                <tbody>${c.models.map(m=>`<tr><td class="border px-2 py-1 font-mono text-xs">${m.model}</td><td class="border px-2 py-1 text-center">${m.bore}</td><td class="border px-2 py-1 text-center">${m.torque}</td><td class="border px-2 py-1 text-center">${m.speed}</td></tr>`).join('')}</tbody>
+              </table>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              <div class="bg-green-50 rounded p-2"><div class="font-bold text-green-700 mb-1 text-xs">✅ Ưu điểm</div>${c.pros.map(p=>`<div class="text-xs text-green-600">• ${p}</div>`).join('')}</div>
+              <div class="bg-red-50 rounded p-2"><div class="font-bold text-red-700 mb-1 text-xs">⚠ Nhược điểm</div>${c.cons.map(p=>`<div class="text-xs text-red-600">• ${p}</div>`).join('')}</div>
+            </div>
+          </div>
+        </details>
+        <div class="mt-3 flex gap-2">
+          <button onclick="sendInquiry('${c.id}')" class="flex-1 text-xs font-bold py-2 rounded-lg text-white" style="background:${c.color}">
+            📧 Hỏi báo giá – ${c.name}
+          </button>
+        </div>` : `<div class="text-xs text-red-600 py-2">${c.warnings.join(' | ')}</div>`}
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html || '<div class="text-center text-gray-400 py-8">Không đủ dữ liệu để phân tích. Vui lòng điền thông số kỹ thuật.</div>';
+
+  // Build compare table (top 3 ok)
+  buildCompareTable();
+}
+
+function buildCompareTable() {
+  const top3 = scored.filter(c => c.ok).slice(0, 3);
+  top3.forEach((c, i) => {
+    const el = document.getElementById(`th-${i+1}`);
+    if (el) el.textContent = c.name;
+  });
+
+  const rows = [
+    ['Dải mô men',   top3.map(c => c.torqueRange)],
+    ['Tốc độ max',   top3.map(c => c.speedRange)],
+    ['Bù lệch góc max', top3.map(c => c.angularMax + '°')],
+    ['Bù lệch song song', top3.map(c => c.parallelMax + 'mm')],
+    ['Cần bôi trơn', top3.map(c => c.needsLube ? '⚠ Có' : '✅ Không')],
+    ['Giảm chấn',    top3.map(c => c.dampening ? '✅ Có' : '—')],
+    ['Zero backlash',top3.map(c => c.zeroBL ? '✅ Có' : '—')],
+    ['Failsafe',     top3.map(c => c.failSafe ? '✅ Có' : '—')],
+    ['Giá tham khảo',top3.map(c => c.priceRange)],
+    ['Thương hiệu',  top3.map(c => c.brand)],
+  ];
+
+  const tbody = document.getElementById('compare-body');
+  if (tbody) {
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr class="${i%2===0?'bg-white':'bg-gray-50'}">
+        <td class="border px-3 py-2 font-semibold text-xs text-gray-600">${r[0]}</td>
+        ${r[1].map(v => `<td class="border px-3 py-2 text-center text-xs">${v}</td>`).join('')}
+      </tr>`).join('');
+  }
+}
+
+function switchTab(name) {
+  ['rec','compare','guide'].forEach(t => {
+    document.getElementById(`tab-${t}-content`).classList.toggle('hidden', t !== name);
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === name);
+  });
+}
+
+// ── Email inquiry ─────────────────────────────────────────────────────────────
+function sendInquiry(couplingId) {
+  const appType  = document.getElementById('app-type').selectedOptions[0]?.text || '';
+  const power    = document.getElementById('power-kw').value;
+  const speed    = document.getElementById('speed-rpm').value;
+  const Tn       = document.getElementById('torque-nm').value;
+  const Td       = document.getElementById('torque-design').value;
+  const d1       = document.getElementById('shaft-d1').value;
+  const d2       = document.getElementById('shaft-d2').value;
+  const angular  = document.getElementById('mis-angular').value;
+  const parallel = document.getElementById('mis-parallel').value;
+  const name     = document.getElementById('contact-name').value;
+  const phone    = document.getElementById('contact-phone').value;
+  const company  = document.getElementById('contact-company').value;
+  const email    = document.getElementById('contact-email').value;
+  const appDesc  = document.getElementById('app-desc').value;
+
+  const cType = couplingId ? (COUPLINGS[couplingId]?.name || '') : scored.filter(c=>c.ok)[0]?.name || '';
+
+  let body = `Kính gửi DHP Tech,\n\n`;
+  body += `Tôi cần tư vấn chọn khớp nối cho ứng dụng sau:\n\n`;
+  body += `${'─'.repeat(55)}\n`;
+  body += `THÔNG TIN ỨNG DỤNG\n`;
+  body += `  Thiết bị / Máy móc : ${appType}\n`;
+  if (appDesc) body += `  Mô tả chi tiết    : ${appDesc}\n`;
+  body += `\nTHÔNG SỐ KỸ THUẬT\n`;
+  if (power) body += `  Công suất         : ${power} kW\n`;
+  body += `  Tốc độ            : ${speed} RPM\n`;
+  if (Tn) body += `  Mô men danh định  : ${Tn} Nm\n`;
+  if (Td) body += `  Mô men thiết kế   : ${Td}\n`;
+  if (d1) body += `  Đường kính trục A : Ø${d1} mm\n`;
+  if (d2) body += `  Đường kính trục B : Ø${d2} mm\n`;
+  body += `  Bù lệch góc       : ≤ ${angular}°\n`;
+  body += `  Bù lệch song song : ≤ ${parallel} mm\n`;
+
+  const reqs = [];
+  if (document.getElementById('req-nodamp').checked) reqs.push('Zero backlash');
+  if (document.getElementById('req-damp').checked)   reqs.push('Giảm chấn / hấp thụ dao động');
+  if (document.getElementById('req-nolube').checked) reqs.push('Không bôi trơn');
+  if (document.getElementById('req-highspeed').checked) reqs.push('Tốc độ cao');
+  if (document.getElementById('req-fail').checked)   reqs.push('Failsafe');
+  if (document.getElementById('req-compact').checked) reqs.push('Không gian hạn chế');
+  if (reqs.length) body += `  Yêu cầu đặc biệt : ${reqs.join(', ')}\n`;
+
+  if (cType) body += `\nGỢI Ý ĐÃ PHÂN TÍCH: ${cType}\n`;
+
+  body += `\n${'─'.repeat(55)}\n`;
+  body += `THÔNG TIN LIÊN HỆ\n`;
+  if (name)    body += `  Họ tên    : ${name}\n`;
+  if (company) body += `  Công ty   : ${company}\n`;
+  if (phone)   body += `  Điện thoại: ${phone}\n`;
+  if (email)   body += `  Email     : ${email}\n`;
+  body += `\nVui lòng tư vấn và báo giá giúp tôi.\nXin cảm ơn!`;
+
+  const subject = encodeURIComponent(`[Tư Vấn Khớp Nối] ${cType ? cType + ' – ' : ''}${company || name || 'Khách hàng'}`);
+  window.location.href = `mailto:tech.manager@dhp-corp.com.vn?subject=${subject}&body=${encodeURIComponent(body)}`;
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.getElementById('app-type').addEventListener('change', updateKs);
+document.getElementById('duty-type').addEventListener('change', updateKs);
+</script>
+</body>
+</html>
